@@ -1,0 +1,68 @@
+﻿@model tt.Models.Teacher
+
+@{
+    ViewData["Title"] = "Xác nhận xóa Giáo viên";
+}
+
+<div class="pagetitle">
+    <h1>@ViewData["Title"]</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Danh sách Giáo viên</a></li>
+            <li class="breadcrumb-item active">Xác nhận xóa</li>
+        </ol>
+    </nav>
+</div>
+<section class="section">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title text-danger">Bạn có chắc chắn muốn xóa giáo viên này không?</h5>
+                    <h6 class="text-danger">Hành động này không thể hoàn tác.</h6>
+
+                    <dl class="row mt-3">
+                        <dt class="col-sm-3">
+                            Ảnh đại diện
+                        </dt>
+                        <dd class="col-sm-9">
+                            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                            {
+                                <img src="@Model.ImageUrl" alt="Avatar" style="max-width: 100px; max-height: 100px; border-radius: 50%;" />
+                            }
+                            else
+                            {
+                                <span>(Không có ảnh)</span>
+                            }
+                        </dd>
+                        <dt class="col-sm-3">
+                            @Html.DisplayNameFor(model => model.FullName)
+                        </dt>
+                        <dd class="col-sm-9">
+                            @Html.DisplayFor(model => model.FullName)
+                        </dd>
+                        <dt class="col-sm-3">
+                            @Html.DisplayNameFor(model => model.Phone)
+                        </dt>
+                        <dd class="col-sm-9">
+                            @Html.DisplayFor(model => model.Phone)
+                        </dd>
+                        <dt class="col-sm-3">
+                            @Html.DisplayNameFor(model => model.Email)
+                        </dt>
+                        <dd class="col-sm-9">
+                            @Html.DisplayFor(model => model.Email)
+                        </dd>
+                    </dl>
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="TeacherID" />
+                        <button type="submit" class="btn btn-danger">Xác nhận Xóa</button> |
+                        <a asp-action="Index" class="btn btn-secondary">Hủy bỏ</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,43 @@
+﻿@model IEnumerable<tt.Models.Book>
+
+<section id="books" class="py-16 bg-gray-50">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">📚 Sách học tiếng Trung</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">Những quyển sách nổi bật được chọn lọc cho bạn</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+
+            @foreach (var book in Model.Take(4))
+            {
+                <a href="@Url.Action("Detail", "Book", new { id = book.BookID })"
+                   class="block bg-white rounded-lg shadow-md overflow-hidden flex flex-col
+                              transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+
+                    <div class="h-64 overflow-hidden">
+                        <img src="@Url.Content(book.Image ?? "~/images/default.jpg")"
+                             alt="@book.NameBook"
+                             class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" />
+                    </div>
+
+                    <div class="p-4 flex flex-col flex-grow">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-1 flex-grow">@book.NameBook</h3>
+                        <p class="text-red-600 font-bold text-xl mt-2">@book.Price.ToString("N0") đ</p>
+                    </div>
+                </a>
+            }
+        </div>
+
+        <div class="text-center mt-12">
+            <a href="@Url.Action("Index", "Book")"
+               class="inline-flex items-center px-8 py-3 bg-red-600 text-white rounded-full
+                      hover:bg-red-700 transition-colors duration-300 font-semibold shadow-lg hover:shadow-none">
+                <span>Xem tất cả sách</span>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-2">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>

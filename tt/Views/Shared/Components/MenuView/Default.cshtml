@@ -1,0 +1,155 @@
+﻿@model IList<Menu>
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var userName = HttpContextAccessor.HttpContext.Session.GetString("UserName");
+}
+
+<header class="bg-white shadow-lg sticky top-0 z-50">
+    <nav class="container mx-auto px-6 py-4">
+        <div class="flex justify-between items-center">
+
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
+                    <span>
+                        <img src="~/image/logo.png" alt="Logo" width="200">
+                    </span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">Trung Tâm Tiếng Trung</h1>
+                    <p class="text-sm text-red-600"> ANLAOSHI XÃ ĐÀN</p>
+                </div>
+            </div>
+
+            <div class="hidden md:flex items-center space-x-8 font-medium text-gray-700 text-base">
+                @foreach (var menu in Model.Where(m => m.Levels == 1).OrderBy(m => m.MenuOrder))
+                {
+                    var Pid = menu.MenuID;
+                    var submenu = Model.Where(m => m.ParentID == Pid).OrderBy(m => m.MenuOrder).ToList();
+
+                    if (submenu.Count == 0)
+                    {
+                        <a href="/@menu.Link"
+                           class="hover:text-red-600 transition-colors cursor-pointer">
+                            @menu.MenuName
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="relative group cursor-pointer">
+                            <button type="button"
+                                    class="flex items-center hover:text-red-600 transition-colors focus:outline-none"
+                                    onclick="toggleSubmenu(this)">
+                                @menu.MenuName
+                                <svg class="w-4 h-4 ml-1 text-gray-500 transition-transform"
+                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <div class="absolute hidden bg-white shadow-lg rounded-md mt-2 w-44 z-50 submenu">
+                                @foreach (var sm in submenu)
+                                {
+                                    <a href="/@sm.Link"
+                                       class="block px-4 py-2 text-gray-700 hover:bg-red-50 hover:text-red-600 cursor-pointer text-sm font-normal">
+                                        @sm.MenuName
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+
+                @if (string.IsNullOrEmpty(userName))
+                {
+                    <a asp-controller="Account" asp-action="Login"
+                       class="bg-red-600 text-white px-6 py-2 rounded-full hover:bg-red-700 transition font-semibold">
+                        Đăng nhập
+                    </a>
+                }
+                else
+                {
+                    <div class="relative group">
+
+                        <!-- === THAY ĐỔI BẮT ĐẦU TỪ ĐÂY === -->
+                        <!-- Sửa button: thêm flex, items-center và span cho userName -->
+                        <button class="relative flex items-center text-gray-700 hover:text-red-600 transition focus:outline-none px-3 py-2 rounded-lg hover:bg-gray-100">
+                            <!-- Icon -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+
+                            <!-- Hiển thị Tên người dùng -->
+                            <span class="ml-2 font-medium text-sm">@userName</span>
+                        </button>
+                        <!-- === THAY ĐỔI KẾT THÚC TẠI ĐÂY === -->
+
+
+                        <div class="hidden group-hover:block absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1">
+
+                            <a asp-controller="Account" asp-action="Profile"
+                               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-red-600">
+                                Trang cá nhân
+                            </a>
+
+                            <a asp-controller="Account" asp-action="MySchedule"
+                               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-red-600">
+                                Lịch học
+                            </a>
+
+                            <a asp-controller="Cart" asp-action="Index"
+                               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-red-600">
+                                Đơn hàng 
+                            </a>
+
+                            <div class="border-t border-gray-100 my-1"></div>
+
+                            <a asp-controller="Account" asp-action="Logout"
+                               class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-red-600">
+                                Đăng xuất
+                            </a>
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            <button class="md:hidden text-gray-700 cursor-pointer">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+    </nav>
+</header>
+
+<script>
+    function toggleSubmenu(button) {
+        const submenu = button.parentElement.querySelector(".submenu");
+        const icon = button.querySelector("svg");
+
+        document.querySelectorAll(".submenu").forEach(el => {
+            if (el !== submenu) el.classList.add("hidden");
+        });
+        document.querySelectorAll("button svg").forEach(el => {
+            if (el !== icon) el.classList.remove("rotate-180");
+        });
+
+        submenu.classList.toggle("hidden");
+        icon.classList.toggle("rotate-180");
+    }
+
+    document.addEventListener("click", function (event) {
+        if (!event.target.closest(".group")) {
+            document.querySelectorAll(".submenu").forEach(el => el.classList.add("hidden"));
+            document.querySelectorAll("button svg").forEach(el => el.classList.remove("rotate-1180"));
+        }
+    });
+</script>
+
+<style>
+    .group:hover .group-hover\:block {
+        display: block !important;
+    }
+</style>

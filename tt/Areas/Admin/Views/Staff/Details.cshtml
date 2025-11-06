@@ -1,0 +1,98 @@
+﻿@model tt.Models.Teacher
+
+@{
+    ViewData["Title"] = "Chi tiết Giáo viên";
+    var totalSalary = ViewBag.TotalSalary as decimal?;
+}
+
+<div class="pagetitle">
+    <h1>@ViewData["Title"]</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Danh sách Giáo viên</a></li>
+            <li class="breadcrumb-item active">Chi tiết</li>
+        </ol>
+    </nav>
+</div>
+<section class="section profile">
+    <div class="row">
+        <div class="col-xl-4">
+            <div class="card">
+                <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
+                    @* ⭐ Dùng trực tiếp Model.ImageUrl nếu nó chứa đường dẫn đầy đủ /image/... ⭐ *@
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="~/image/@Model.ImageUrl" alt="Profile" class="rounded-circle" style="width: 120px; height: 120px; object-fit: cover;">
+                    }
+                    else
+                    {
+                        <img src="~/image/default-avatar.png" alt="Profile" class="rounded-circle" style="width: 120px; height: 120px; object-fit: cover;">
+                    }
+                    <h2 class="mt-2">@Model.FullName</h2>
+                    <h3>@Model.Specialization</h3>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Thông tin Lương</h5>
+                    @if (Model.Salary != null)
+                    {
+                        <p>Lương cơ bản: @Model.Salary.BasicSalary.ToString("N0")</p>
+                        <p>Thưởng: @Model.Salary.Bonus.ToString("N0")</p>
+                        <p>Phụ cấp: @(Model.Salary.AllowanceMoney?.ToString("N0") ?? "0")</p>
+                        <p>Bảo hiểm (-): @Model.Salary.BaohiemMoney.ToString("N0")</p>
+                        <hr />
+                        <p class="fw-bold">Tổng thực nhận (ước tính): @(totalSalary?.ToString("N0") ?? "N/A")</p>
+                        <p><small>Ngày trả gần nhất: @Model.Salary.PayDate.ToString("dd/MM/yyyy")</small></p>
+                    }
+                    else
+                    {
+                        <p>Chưa có thông tin lương.</p>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-xl-8">
+            <div class="card">
+                <div class="card-body pt-3">
+                    <ul class="nav nav-tabs nav-tabs-bordered">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#profile-overview">Tổng quan</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content pt-2">
+                        <div class="tab-pane fade show active profile-overview" id="profile-overview">
+                            <h5 class="card-title">Thông tin chi tiết</h5>
+
+                            <div class="row mb-2"> <div class="col-lg-3 col-md-4 label fw-bold">Họ và Tên</div><div class="col-lg-9 col-md-8">@Model.FullName</div> </div>
+                            <div class="row mb-2"> <div class="col-lg-3 col-md-4 label fw-bold">Giới tính</div><div class="col-lg-9 col-md-8">@Model.Gender</div> </div>
+                            <div class="row mb-2"> <div class="col-lg-3 col-md-4 label fw-bold">Ngày sinh</div><div class="col-lg-9 col-md-8">@Model.BirthDate?.ToString("dd/MM/yyyy")</div> </div>
+                            <div class="row mb-2"> <div class="col-lg-3 col-md-4 label fw-bold">Điện thoại</div><div class="col-lg-9 col-md-8">@Model.Phone</div> </div>
+                            <div class="row mb-2"> <div class="col-lg-3 col-md-4 label fw-bold">Email</div><div class="col-lg-9 col-md-8">@Model.Email</div> </div>
+                            <div class="row mb-2"> <div class="col-lg-3 col-md-4 label fw-bold">Chuyên môn</div><div class="col-lg-9 col-md-8">@Model.Specialization</div> </div>
+                            <div class="row mb-2"> <div class="col-lg-3 col-md-4 label fw-bold">Kinh nghiệm</div><div class="col-lg-9 col-md-8">@Html.Raw(Model.Experience)</div> </div>
+                            <div class="row mb-2"> <div class="col-lg-3 col-md-4 label fw-bold">Mô tả</div><div class="col-lg-9 col-md-8">@Html.Raw(Model.Description)</div> </div>
+                            <div class="row mb-2"> <div class="col-lg-3 col-md-4 label fw-bold">Ngày tạo TK</div><div class="col-lg-9 col-md-8">@Model.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</div> </div>
+                            <div class="row mb-2"> <div class="col-lg-3 col-md-4 label fw-bold">Trạng thái TK</div><div class="col-lg-9 col-md-8"> @if (Model.IsActive) {
+                            <span class="badge bg-success">Hoạt động</span>
+                                                        } else
+                            {
+
+                                <span class="badge bg-secondary">Khóa</span>
+                            }
+ </div> </div>
+
+                        </div>
+                    </div><div class="mt-4 text-center">
+                        <a asp-action="Edit" asp-route-id="@Model.TeacherID" class="btn btn-warning"><i class="bi bi-pencil-square"></i> Chỉnh sửa</a>
+                        <a asp-action="Delete" asp-route-id="@Model.TeacherID" class="btn btn-danger"><i class="bi bi-trash"></i> Xóa</a>
+                        <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

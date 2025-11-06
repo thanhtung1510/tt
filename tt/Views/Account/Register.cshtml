@@ -1,0 +1,67 @@
+﻿@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div class="flex items-center justify-center min-h-screen bg-gradient-to-br from-yellow-100 to-red-100">
+    <div class="bg-white shadow-2xl rounded-2xl p-10 w-full max-w-lg">
+        <h2 class="text-2xl font-bold text-center text-red-600 mb-6">Tạo tài khoản mới</h2>
+
+        @if (ViewBag.Message != null)
+        {
+            <div class="bg-green-100 text-green-700 px-4 py-2 rounded mb-4 text-sm">@ViewBag.Message</div>
+        }
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="bg-red-100 text-red-700 px-4 py-2 rounded mb-4 text-sm">@ViewBag.Error</div>
+        }
+
+        <form asp-action="Register" method="post" class="space-y-6">
+            <div>
+                <!--
+                  CẬP NHẬT:
+                  - Đổi Label từ "Họ và tên" thành "Tên đăng nhập"
+                  - Đổi name="fullname" thành name="userName" để khớp với cột database
+                -->
+                <label class="block text-gray-700 font-medium mb-2">Tên đăng nhập</label>
+                <input type="text" name="userName" required
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-red-400 focus:outline-none" />
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-medium mb-2">Email hoặc Số điện thoại</label>
+                <input type="text" name="emailOrPhone" required
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-red-400 focus:outline-none" />
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-medium mb-2">Mật khẩu</label>
+                <input type="password" name="password" required
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-red-400 focus:outline-none" />
+            </div>
+
+            <div class="flex justify-between items-center">
+                <button type="submit"
+                        class="bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition font-semibold">
+                    Gửi mã xác thực
+                </button>
+                <a asp-action="Login" asp-controller="Account"
+                   class="text-sm text-gray-600 hover:text-red-600">Đã có tài khoản?</a>
+            </div>
+        </form>
+
+        @if (ViewBag.ShowOTPForm == true)
+        {
+            <form asp-action="VerifyOTP" method="post" class="mt-6 border-t pt-6">
+                <label class="block text-gray-700 font-medium mb-2">Nhập mã OTP đã gửi:</label>
+                <input type="text" name="otp" maxlength="6" required
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-red-400 focus:outline-none" />
+                <button type="submit"
+                        class="mt-4 w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition font-semibold">
+                    Xác nhận đăng ký
+                </button>
+            </form>
+        }
+    </div>
+</div>
+

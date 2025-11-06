@@ -1,0 +1,15 @@
+﻿/* === Banner hiển thị 1 ảnh duy nhất === */
+.banner-container {
+    width: 100%;
+    height: 90vh; /* Chiếm 90% chiều cao màn hình, có thể đổi thành 100vh */
+    overflow: hidden;
+    position: relative;
+}
+
+.banner-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Giúp ảnh căn giữa, không méo hình */
+    object-position: center; /* Căn giữa ảnh */
+    display: block;
+}

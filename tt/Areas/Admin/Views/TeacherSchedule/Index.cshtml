@@ -1,0 +1,274 @@
+﻿@model List<Schedule>
+
+@using tt.Models
+@using System.Collections.Generic
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Lịch làm việc của tôi";
+
+    // ⭐ Đảm bảo khởi tạo danh sách rỗng nếu null để tránh lỗi hiển thị ⭐
+    var confirmedShifts = ViewBag.ConfirmedShifts as List<Schedule> ?? new List<Schedule>();
+    var pendingRequests = ViewBag.PendingRequests as List<Schedule> ?? new List<Schedule>();
+    var historyShifts = ViewBag.HistoryShifts as List<Schedule> ?? new List<Schedule>();
+    var swapOptions = ViewBag.SwapOptions as SelectList;
+}
+
+<div class="pagetitle">
+    <h1>@ViewData["Title"]</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item active">Lịch làm việc</li>
+        </ol>
+    </nav>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<section class="section">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body pt-3">
+
+                    <ul class="nav nav-tabs nav-tabs-bordered">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-confirmed">
+                                <i class="bi bi-calendar-check"></i> Lịch dạy của tôi (@(confirmedShifts.Count))
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-pending">
+                                <i class="bi bi-clock-history"></i> Xin đổi ca (@(pendingRequests.Count))
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-history">
+                                <i class="bi bi-file-text"></i> Lịch sử (@(historyShifts.Count))
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content pt-3">
+
+                        <div class="tab-pane fade show active" id="tab-confirmed">
+                            <h5 class="card-title">Các buổi dạy cố định sắp tới</h5>
+                            @if (confirmedShifts.Count == 0)
+                            {
+                                <div class="alert alert-info" role="alert">Bạn không có lịch dạy cố định nào.</div>
+                            }
+                            else
+                            {
+                                <table class="table table-hover table-striped align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Khóa học</th>
+                                            <th>Lớp học</th>
+                                            <th>Bắt đầu</th>
+                                            <th>Kết thúc</th>
+                                            <th>Địa điểm</th>
+                                            <th>Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in confirmedShifts)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <strong>@(item.CourseDetail?.Course?.CourseName ?? "N/A")</strong>
+                                                </td>
+                                                <td>
+                                                    @(item.CourseDetail?.ClassTitle ?? "N/A")
+                                                    <br>
+                                                    <span class="badge bg-@(item.CourseDetail?.ClassType == 0 ? "primary" : "info")">
+                                                        @(item.CourseDetail?.ClassType == 0 ? "Online" : "Offline")
+                                                    </span>
+                                                </td>
+                                                <td>@item.SessionStartTime.ToString("HH:mm dd/MM/yyyy")</td>
+                                                <td>@item.SessionEndTime.ToString("HH:mm dd/MM/yyyy")</td>
+                                                <td>@item.Location</td>
+
+                                                <td>
+                                                    <button type="button" class="btn btn-warning btn-sm"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#requestChangeModal"
+                                                            data-schedule-id="@item.ScheduleID"
+                                                            data-schedule-info="@(item.CourseDetail?.ClassTitle ?? "Lớp") (@item.SessionStartTime.ToString("g"))">
+                                                        <i class="bi bi-arrow-repeat"></i> Xin đổi/nghỉ
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </div>
+
+                        <div class="tab-pane fade" id="tab-pending">
+                            <h5 class="card-title">Các yêu cầu đang chờ Admin duyệt</h5>
+                            @if (pendingRequests.Count == 0)
+                            {
+                                <div class="alert alert-success" role="alert">Không có yêu cầu nào đang chờ.</div>
+                            }
+                            else
+                            {
+                                <table class="table table-hover table-striped align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Buổi học gốc</th>
+                                            <th>Yêu cầu đổi với</th>
+                                            <th>Lý do</th>
+                                            <th>Trạng thái</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in pendingRequests)
+                                        {
+                                            <tr class="table-warning">
+                                                <td>@(item.CourseDetail?.ClassTitle ?? "N/A") (@item.SessionStartTime.ToString("g"))</td>
+                                                <td>
+                                                    @if (item.TargetSchedule != null && item.TargetSchedule.Teacher != null)
+                                                    {
+                                                        <strong>@item.TargetSchedule.Teacher.FullName</strong>
+                                            
+                                                        <br>
+                                                        <small>(Ca: @item.TargetSchedule.SessionStartTime.ToString("g"))</small>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">Chỉ xin nghỉ</span>
+                                                    }
+                                                </td>
+                                                <td style="max-width: 300px;">@item.ChangeReason</td>
+                                                <td><span class="badge bg-warning text-dark">Đang chờ duyệt...</span></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </div>
+
+                        <div class="tab-pane fade" id="tab-history">
+                            <h5 class="card-title">Lịch sử Yêu cầu đã xử lý (Đã Duyệt hoặc Bị Từ Chối)</h5>
+                            @if (historyShifts.Count == 0)
+                            {
+                                <div class="alert alert-info" role="alert">Chưa có lịch sử yêu cầu đổi ca.</div>
+                            }
+                            else
+                            {
+                                <table class="table table-hover table-striped align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Buổi học gốc</th>
+                                            <th>Loại yêu cầu</th>
+                                            <th>Lý do</th>
+                                            <th>Kết quả</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in historyShifts)
+                                        {
+                                            <tr class="table-@(item.SessionStatus == 2 ? "success" : "danger")">
+                                                <td>@(item.CourseDetail?.ClassTitle ?? "N/A") (@item.SessionStartTime.ToString("g"))</td>
+                                                <td>
+                                                    <span class="badge bg-secondary">@(item.TargetScheduleID.HasValue ? "Đổi ca" : "Xin nghỉ")</span>
+                                                </td>
+                                                <td style="max-width: 300px;">@item.ChangeReason</td>
+                                                <td>
+                                                    @if (item.SessionStatus == 2)
+                                                    {
+                                                        <span class="badge bg-success">Đã Duyệt</span>
+                                                    }
+                                                    else if (item.SessionStatus == 3)
+                                                    {
+                                                        <span class="badge bg-danger">Bị Từ Chối</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="requestChangeModal" tabindex="-1" aria-labelledby="requestChangeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="requestChangeModalLabel">Yêu cầu Đổi ca / Xin nghỉ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form asp-action="RequestChange" method="post" asp-controller="TeacherSchedule" asp-area="Admin">
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+                    <p><strong>Buổi học đang chọn:</strong> <span id="modalScheduleInfo"></span></p>
+                    <input type="hidden" id="modalScheduleID" name="scheduleID" value="0" />
+
+                    <div class="mb-3">
+                        <label for="modalChangeReason" class="form-label">Lý do (Bắt buộc):</label>
+                        <textarea class="form-control" id="modalChangeReason" name="changeReason" rows="3" required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="modalTargetScheduleID" class="form-label">Chọn ca muốn ĐỔI (để trống nếu chỉ XIN NGHỈ):</label>
+                        <select class="form-select" id="modalTargetScheduleID" name="targetScheduleID" asp-items="swapOptions">
+                            <option value="">-- Chỉ xin nghỉ (Không đổi) --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var requestChangeModal = document.getElementById('requestChangeModal');
+        if (requestChangeModal) {
+            requestChangeModal.addEventListener('show.bs.modal', function (event) {
+                var button = event.relatedTarget;
+                var scheduleId = button.getAttribute('data-schedule-id');
+                var scheduleInfo = button.getAttribute('data-schedule-info');
+
+                var modalInfoSpan = requestChangeModal.querySelector('#modalScheduleInfo');
+                var modalHiddenInput = requestChangeModal.querySelector('#modalScheduleID');
+
+                var modalChangeReason = requestChangeModal.querySelector('#modalChangeReason');
+                modalChangeReason.value = '';
+
+                var modalTargetScheduleID = requestChangeModal.querySelector('#modalTargetScheduleID');
+                modalTargetScheduleID.value = '';
+
+                if(modalInfoSpan) modalInfoSpan.textContent = scheduleInfo;
+                if(modalHiddenInput) modalHiddenInput.value = scheduleId;
+            });
+        }
+    </script>
+}

@@ -1,0 +1,114 @@
+﻿@using tt.Areas.Admin.Models
+@using System.Security.Claims // ⭐ Thêm using này để dễ dàng truy cập User
+
+@model IList<AdminMenu>
+
+<aside id="sidebar" class="sidebar">
+
+    <ul class="sidebar-nav" id="sidebar-nav">
+
+        <li class="nav-item">
+            <a class="nav-link " asp-area="Admin" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-grid"></i>
+                <span>Anlaoshi</span>
+            </a>
+        </li>
+
+        @foreach (var item in Model.Where(m => m.ItemLevel == 1).OrderBy(n => n.ItemOrder))
+        {
+            var Pid = item.AdminMenuID;
+            var Smenu = Model.Where(p => p.ParentLevel == Pid)
+            .OrderBy(p => p.ItemOrder).ToList();
+            var hasChildren = Smenu.Any();
+            var target = !string.IsNullOrEmpty(item.ItemTarget) ? item.ItemTarget :
+            (!string.IsNullOrEmpty(item.IdName) ? item.IdName : $"menu-{Pid}");
+
+            // --- ⭐ BẮT ĐẦU KHỐI LOGIC PHÂN QUYỀN ĐÃ CẬP NHẬT ⭐ ---
+            bool canShowItem = true; // Mặc định là cho phép
+
+            // 1. Logic cho "Quản lí nhân sự" (hoặc Controller "Staff", "Schedule")
+            if (item.ControllerName == "Staff" || item.ControllerName == "Schedule" || item.ItemName == "Quản lí nhân sự")
+            {
+                // Mục này CHỈ dành cho Admin
+                if (!User.IsInRole("Admin"))
+                {
+                    canShowItem = false; // Nếu không phải Admin, ẩn đi
+                }
+            }
+            // 2. Logic MỚI cho "Lịch làm việc" (dành cho Giáo viên)
+            // (Giả sử Controller của GV là "TeacherSchedule" như ví dụ ở trên)
+            else if (item.ControllerName == "TeacherSchedule" || item.ItemName == "Lịch làm việc")
+            {
+                // Mục này CHỈ dành cho Teacher
+                if (!User.IsInRole("Teacher"))
+                {
+                    canShowItem = false; // Nếu không phải Teacher, ẩn đi
+                }
+            }
+            // (Bạn có thể thêm các khối `else if` khác cho các vai trò khác ở đây)
+
+            // --- ⭐ KẾT THÚC KHỐI LOGIC PHÂN QUYỀN ⭐ ---
+
+
+            @if (canShowItem) // <-- Chỉ hiển thị item nếu được phép
+            {
+                <li class="nav-item">
+                    @if (hasChildren)
+                    {
+                        // Logic hiển thị menu cha (có con)
+                        <a class="nav-link collapsed" data-bs-toggle="collapse" data-bs-target="#@target" href="#" aria-expanded="false">
+                            <i class="@item.Icon"></i>
+                            <span>@item.ItemName</span>
+                            <i class="bi bi-chevron-down ms-auto"></i>
+                        </a>
+
+                        <ul id="@target" class="nav-content collapse" data-bs-parent="#sidebar-nav">
+                            @foreach (var smn in Smenu)
+                            {
+                                // (Bạn cũng có thể thêm logic kiểm tra quyền cho mục con ở đây nếu cần)
+                                bool canShowSubItem = true;
+
+                                @if (canShowSubItem)
+                                {
+                                    <li>
+                                        <a asp-area="Admin" asp-controller="@smn.ControllerName" asp-action="@smn.ActionName">
+                                            <i class="bi bi-circle"></i><span>@smn.ItemName</span>
+                                        </a>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        // Logic hiển thị menu đơn (không có con)
+                        <a class="nav-link @(Context.Request.Path.Value?.Contains($"/{item.ControllerName}") ?? false ? "" : "collapsed")"
+                           asp-area="Admin" asp-controller="@item.ControllerName" asp-action="@item.ActionName">
+                            <i class="@item.Icon"></i><span>@item.ItemName</span>
+                        </a>
+                    }
+                </li>
+            }
+     @* Đóng thẻ if(canShowItem) *@
+        } @* Đóng thẻ foreach *@
+
+
+        <li class="nav-heading">Pages</li>
+
+        @* (Các link tĩnh ở dưới) *@
+
+        <li class="nav-item">
+            <a class="nav-link collapsed" href="#">
+                <i class="bi bi-person"></i>
+                <span>Profile</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link collapsed" href="#">
+                <i class="bi bi-question-circle"></i>
+                <span>F.A.Q</span>
+            </a>
+        </li>
+    </ul>
+
+</aside>

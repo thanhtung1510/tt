@@ -1,0 +1,48 @@
+﻿<div id="loginModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden">
+    <div class="bg-white rounded-lg shadow-lg w-96 relative p-6">
+        <button onclick="closeLoginModal()" class="absolute top-2 right-2 text-gray-500 font-bold text-xl">&times;</button>
+
+        <div class="flex justify-around mb-4">
+            <button onclick="document.getElementById('loginTab').classList.remove('hidden'); document.getElementById('registerTab').classList.add('hidden');" class="border-b-2 border-blue-600 font-bold">Đăng nhập</button>
+            <button onclick="document.getElementById('registerTab').classList.remove('hidden'); document.getElementById('loginTab').classList.add('hidden');" class="text-gray-500">Đăng ký</button>
+        </div>
+
+        <div id="loginTab">
+            <form method="post" action="@Url.Action("Login", "Account")" class="space-y-3">
+                <input type="text" name="UserName" placeholder="Tên đăng nhập" class="w-full p-2 border rounded" required />
+                <input type="password" name="Password" placeholder="Mật khẩu" class="w-full p-2 border rounded" required />
+                <button type="submit" class="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 transition">Đăng nhập</button>
+            </form>
+            <div class="flex justify-center gap-4 mt-2">
+                <a href="@Url.Action("ExternalLogin", "Account", new { provider = "Google" })" class="px-4 py-2 bg-red-600 text-white rounded">Google</a>
+                <a href="@Url.Action("ExternalLogin", "Account", new { provider = "Facebook" })" class="px-4 py-2 bg-blue-800 text-white rounded">Facebook</a>
+            </div>
+        </div>
+
+        <div id="registerTab" class="hidden">
+            <form method="post" action="@Url.Action("Register", "Account")" class="space-y-3">
+                <input type="text" name="UserName" placeholder="Tên đăng ký" class="w-full p-2 border rounded" required />
+                <input type="email" name="Email" placeholder="Email" class="w-full p-2 border rounded" required />
+                <input type="text" name="Phone" placeholder="Số điện thoại" class="w-full p-2 border rounded" />
+                <input type="password" name="Password" placeholder="Mật khẩu" class="w-full p-2 border rounded" required />
+                <input type="password" name="ConfirmPassword" placeholder="Xác nhận mật khẩu" class="w-full p-2 border rounded" required />
+                <button type="submit" class="w-full bg-green-600 text-white p-2 rounded hover:bg-green-700 transition">Đăng ký</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function closeLoginModal() {
+        document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    window.isUserLoggedIn = @User.Identity.IsAuthenticated.ToString().ToLower();
+    function requireLogin(actionUrl) {
+        if (!window.isUserLoggedIn) {
+            document.getElementById('loginModal').classList.remove('hidden');
+        } else {
+            window.location.href = actionUrl;
+        }
+    }
+</script>

@@ -1,0 +1,250 @@
+﻿@{
+    ViewData["Title"] = "Xác thực OTP";
+    Layout = null; // Trang này không dùng Layout chung
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* CSS cho hiệu ứng, giữ nguyên */
+        .otp-input {
+            transition: all 0.3s ease;
+            caret-color: transparent; /* Ẩn con trỏ nhấp nháy */
+        }
+
+            .otp-input:focus {
+                transform: scale(1.05);
+                box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); /* Đổi màu shadow sang đỏ cho hợp theme */
+            }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @@keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-red-50 to-yellow-50 flex items-center justify-center p-4">
+    <main class="w-full max-w-md">
+        <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">Xác thực tài khoản</h1>
+                <p class="text-gray-600">Vui lòng nhập mã 6 số đã được gửi đến bạn.</p>
+            </div>
+
+            <!-- TÍCH HỢP FORM CỦA ASP.NET -->
+            <form asp-action="VerifyOtp" method="post" id="otpForm" class="space-y-6">
+
+                <!-- 6 ô nhập mã -->
+                <div class="flex justify-center space-x-2 sm:space-x-3">
+                    <!-- Thêm inputmode="numeric" để bật bàn phím số trên di động -->
+                    <input type="text" maxlength="1" class="otp-input w-10 h-10 sm:w-12 sm:h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-lg focus:border-red-500 focus:outline-none bg-gray-50 focus:bg-white" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-input w-10 h-10 sm:w-12 sm:h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-lg focus:border-red-500 focus:outline-none bg-gray-50 focus:bg-white" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-input w-10 h-10 sm:w-12 sm:h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-lg focus:border-red-500 focus:outline-none bg-gray-50 focus:bg-white" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-input w-10 h-10 sm:w-12 sm:h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-lg focus:border-red-500 focus:outline-none bg-gray-50 focus:bg-white" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-input w-10 h-10 sm:w-12 sm:h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-lg focus:border-red-500 focus:outline-none bg-gray-50 focus:bg-white" inputmode="numeric">
+                    <input type="text" maxlength="1" class="otp-input w-10 h-10 sm:w-12 sm:h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-lg focus:border-red-500 focus:outline-none bg-gray-50 focus:bg-white" inputmode="numeric">
+                </div>
+
+                <!-- Input ẩn để gửi mã OTP cuối cùng -->
+                <input type="hidden" name="otp" id="otpValue" />
+
+                <!-- DI CHUYỂN: Hiển thị thời gian hiệu lực xuống đây -->
+                <p class="text-gray-600 text-sm text-center">Mã OTP sẽ hết hạn sau <span id="timer" class="font-bold text-red-600">01:00</span></p>
+
+                <!-- Hiển thị lỗi từ Controller (ViewBag) -->
+                @if (ViewBag.Error != null)
+                {
+                    <div id="errorMessage" class="text-red-500 text-sm text-center">
+                        @ViewBag.Error
+                    </div>
+                }
+
+                <button type="submit" id="verifyBtn" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-red-200">
+                    Xác thực
+                </button>
+            </form>
+
+            <!-- SỬA ĐỔI: Chuyển <a> thành <button> và thêm ID -->
+            <div class="mt-6 text-center">
+                <p class="text-gray-600 text-sm">
+                    Chưa nhận được mã?
+                    <button type="button" id="resendBtn" class="text-red-600 hover:underline disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        Gửi lại mã
+                    </button>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const otpInputs = document.querySelectorAll('.otp-input');
+        const otpForm = document.getElementById('otpForm');
+        const otpValueInput = document.getElementById('otpValue');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // THÊM MỚI: Lấy các phần tử cho đếm ngược
+        const timerDisplay = document.getElementById('timer');
+        const resendBtn = document.getElementById('resendBtn');
+        let countdownTimer;
+
+        // ... (Giữ nguyên logic 'keydown' và 'paste') ...
+        otpInputs.forEach((input, index) => {
+
+            // SỬA LỖI NHẢY 2 Ô: Dùng 'keydown' để kiểm soát hoàn toàn
+            input.addEventListener('keydown', (e) => {
+
+                // Ẩn lỗi khi người dùng bắt đầu nhập
+                if (errorMessage) errorMessage.classList.add('hidden');
+                input.classList.remove('border-red-500');
+
+                // 1. Xử lý phím SỐ (0-9)
+                if (e.key >= '0' && e.key <= '9') {
+                    e.preventDefault(); // Ngăn trình duyệt tự điền
+                    input.value = e.key; // Tự gán giá trị
+
+                    // Tự chuyển sang ô tiếp theo
+                    if (index < otpInputs.length - 1) {
+                        otpInputs[index + 1].focus();
+                    }
+                }
+                // 2. Xử lý phím Backspace (Xóa lùi)
+                else if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    input.value = ''; // Xóa ô hiện tại
+
+                    // Tự lùi về ô trước đó
+                    if (index > 0) {
+                        otpInputs[index - 1].focus();
+                    }
+                }
+                // 3. Xử lý phím mũi tên
+                else if (e.key === 'ArrowLeft' && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+                else if (e.key === 'ArrowRight' && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                }
+                // 4. Bỏ qua các phím khác (như Tab, Shift, v.v.)
+                else if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+                    e.preventDefault(); // Chặn các phím chữ và ký tự đặc biệt
+                }
+            });
+
+            // Xử lý khi DÁN (Paste) mã OTP
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pastedData = e.clipboardData.getData('text');
+                const digits = pastedData.replace(/\D/g, ''); // Lọc chỉ giữ lại số
+
+                digits.split('').forEach((digit, i) => {
+                    const targetIndex = index + i;
+                    if (targetIndex < otpInputs.length) {
+                        otpInputs[targetIndex].value = digit;
+                    }
+                });
+
+                // Focus vào ô cuối cùng sau khi dán
+                const lastFilledIndex = Math.min(index + digits.length - 1, otpInputs.length - 1);
+                if (lastFilledIndex >= 0) {
+                     otpInputs[lastFilledIndex].focus();
+                }
+            });
+        });
+
+        // Gộp 6 ô thành 1 input ẩn trước khi gửi form
+        otpForm.addEventListener('submit', (e) => {
+            const combinedOtp = Array.from(otpInputs).map(input => input.value).join('');
+
+            if (combinedOtp.length !== 6) {
+                e.preventDefault(); // Ngăn gửi form
+                if (errorMessage) {
+                    errorMessage.textContent = 'Vui lòng nhập đầy đủ 6 số OTP.';
+                    errorMessage.classList.remove('hidden');
+                }
+                // Rung lắc các ô
+                otpInputs.forEach(input => {
+                    input.classList.add('shake', 'border-red-500');
+                    setTimeout(() => input.classList.remove('shake'), 500);
+                });
+            } else {
+                // Gán giá trị vào input ẩn để gửi đi
+                otpValueInput.value = combinedOtp;
+            }
+        });
+
+        // THÊM MỚI: Logic đếm ngược
+        function startCountdown(durationInSeconds) {
+            let timer = durationInSeconds;
+            resendBtn.disabled = true;
+            resendBtn.classList.add("disabled:opacity-50", "disabled:cursor-not-allowed"); // Thêm class khi bị vô hiệu hóa
+
+            countdownTimer = setInterval(function () {
+                let minutes = parseInt(timer / 60, 10);
+                let seconds = parseInt(timer % 60, 10);
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                timerDisplay.textContent = minutes + ":" + seconds;
+
+                if (--timer < 0) {
+                    clearInterval(countdownTimer);
+                    timerDisplay.textContent = "00:00";
+                    resendBtn.disabled = false; // Kích hoạt lại nút Gửi lại
+                    resendBtn.classList.remove("disabled:opacity-50", "disabled:cursor-not-allowed");
+                    if (errorMessage) {
+                         errorMessage.textContent = 'Mã OTP đã hết hạn. Vui lòng gửi lại mã.';
+                         errorMessage.classList.remove('hidden');
+                    }
+                }
+            }, 1000);
+        }
+
+        // THÊM MỚI: Xử lý nút gửi lại
+        resendBtn.addEventListener('click', () => {
+             // (Tùy chọn) Ở đây bạn có thể gọi fetch/ajax đến action ResendOtp
+             // Sau khi gọi thành công, hãy chạy lại startCountdown
+
+             // Giả lập: Chạy lại đếm ngược
+             startCountdown(60); // THAY ĐỔI: Bắt đầu lại 1 phút
+
+             if (errorMessage) errorMessage.classList.add('hidden');
+
+             // Xóa ô
+             otpInputs.forEach(input => input.value = '');
+             otpInputs[0].focus();
+        });
+
+        // Tự động focus và bắt đầu đếm ngược khi tải trang
+        window.addEventListener('load', () => {
+            otpInputs[0].focus();
+            startCountdown(60); // THAY ĐỔI: Bắt đầu đếm ngược 1 phút (60 giây)
+        });
+
+    </script>
+</body>
+</html>
+

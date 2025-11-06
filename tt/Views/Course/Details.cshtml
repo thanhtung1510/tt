@@ -1,0 +1,110 @@
+﻿@model tt.Models.Course
+@{
+    ViewData["Title"] = Model.CourseName;
+    var offlineClasses = ViewBag.OfflineClasses as List<CourseDetail>;
+    var onlineClasses = ViewBag.OnlineClasses as List<CourseDetail>;
+}
+
+<div class="container mx-auto p-4">
+    <div class="text-center my-8">
+        <h1 class="text-4xl font-bold text-gray-800">@Model.CourseName</h1>
+        <p class="text-lg text-gray-600 mt-2">@Model.ShortDescription</p>
+    </div>
+
+    <div x-data="{ tab: 'offline' }" class="w-full max-w-5xl mx-auto">
+        <div class="flex justify-center border-b border-gray-200">
+            <button class="flex items-center gap-2 py-3 px-6 text-lg font-medium border-b-4 transition-all"
+                    :class="{
+                    'border-red-500 text-red-600': tab === 'offline',
+                    'border-transparent text-gray-500 hover:text-gray-700': tab !== 'offline'
+                }"
+                    @@click="tab = 'offline'">
+                <i class="bi bi-building"></i>
+                <span>Lớp Offline (@offlineClasses.Count)</span>
+            </button>
+            <button class="flex items-center gap-2 py-3 px-6 text-lg font-medium border-b-4 transition-all"
+                    :class="{
+                    'border-red-500 text-red-600': tab === 'online',
+                    'border-transparent text-gray-500 hover:text-gray-700': tab !== 'online'
+                }"
+                    @@click="tab = 'online'">
+                <i class="bi bi-laptop"></i>
+                <span>Lớp Online (@onlineClasses.Count)</span>
+            </button>
+        </div>
+
+        <div class="py-10">
+            <div x-show="tab === 'offline'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                @if (offlineClasses.Count == 0)
+                {
+                    <div class="col-span-full text-center text-gray-500 p-10 bg-gray-50 rounded-lg">Hiện chưa có lớp Offline nào sắp khai giảng.</div>
+                }
+                else
+                {
+                    @foreach (var item in offlineClasses)
+                    {
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col transition-all duration-300 hover:shadow-2xl hover:-translate-y-1">
+                            <img src="~/@item.ImageURL" alt="@item.ClassTitle" class="h-52 w-full object-cover">
+                            <div class="p-5 flex-grow">
+                                <h5 class="text-xl font-semibold text-gray-900 mb-3 h-14">@item.ClassTitle</h5>
+                                <p class="text-gray-600 flex items-center gap-2 mb-2">
+                                    <i class="bi bi-person-circle text-red-500"></i>
+                                    <span>Giáo viên: @(item.Teacher?.FullName ?? "...")</span>
+                                </p>
+                                <p class="text-gray-600 flex items-center gap-2">
+                                    <i class="bi bi-calendar-event text-red-500"></i>
+                                    <span>Khai giảng: @item.StartDate?.ToString("dd/MM/yyyy")</span>
+                                </p>
+                            </div>
+                            <div class="p-5 bg-gray-50 border-t">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-2xl font-bold text-red-600">@item.Price.ToString("N0") <span class="text-sm font-normal">VNĐ</span></span>
+                                    <a asp-action="ClassDetails" asp-route-id="@item.CourseDetailID"
+                                       class="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 transition-colors shadow-md">
+                                        Xem chi tiết
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            <div x-show="tab === 'online'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                @if (onlineClasses.Count == 0)
+                {
+                    <div class="col-span-full text-center text-gray-500 p-10 bg-gray-50 rounded-lg">Hiện chưa có lớp Online nào sắp khai giảng.</div>
+                }
+                else
+                {
+                    @foreach (var item in onlineClasses)
+                    {
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col transition-all duration-300 hover:shadow-2xl hover:-translate-y-1">
+                            <img src="~/@item.ImageURL" alt="@item.ClassTitle" class="h-52 w-full object-cover">
+                            <div class="p-5 flex-grow">
+                                <h5 class="text-xl font-semibold text-gray-900 mb-3 h-14">@item.ClassTitle</h5>
+                                <p class="text-gray-600 flex items-center gap-2 mb-2">
+                                    <i class="bi bi-person-circle text-red-500"></i>
+                                    <span>Giáo viên : @(item.Teacher?.FullName ?? "...")</span>
+                                </p>
+                                <p class="text-gray-600 flex items-center gap-2">
+                                    <i class="bi bi-calendar-event text-red-500"></i>
+                                    <span>Khai giảng : @item.StartDate?.ToString("dd/MM/yyyy")</span>
+                                </p>
+                            </div>
+                            <div class="p-5 bg-gray-50 border-t">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-2xl font-bold text-red-600">@item.Price.ToString("N0") <span class="text-sm font-normal">VNĐ</span></span>
+                                    <a asp-action="ClassDetails" asp-route-id="@item.CourseDetailID"
+                                       class="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 transition-colors shadow-md">
+                                        Xem chi tiết
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

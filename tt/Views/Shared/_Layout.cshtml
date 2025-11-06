@@ -1,0 +1,83 @@
+﻿@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trung Tâm Tiếng Trung ANLAOSHI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+   
+        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/tt.styles.css" asp-append-version="true" />
+</head>
+
+@RenderSection("Scripts", required: false)
+
+@await Component.InvokeAsync("MenuView")
+
+@RenderBody()
+<!-- Footer -->
+<footer class="bg-gray-800 text-white py-12">
+    <div class="container mx-auto px-6">
+        <div class="grid md:grid-cols-4 gap-8">
+            <div>
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold">中</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold">Trung Tâm TIẾNG TRUNG ANLAOSHI XÃ ĐÀN</h4>
+                        <p class="text-sm text-red-400">ANLAOSHI</p>
+                    </div>
+                </div>
+                <p class="text-gray-400 text-sm">Nơi khởi đầu hành trình chinh phục TIẾNG TRUNG  của bạn</p>
+            </div>
+            <div>
+                <h5 class="font-semibold mb-4">Khóa học</h5>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a href="#" class="hover:text-white transition-colors">HSK 1-2</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">HSK 3-4</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">HSK 5-6</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Giao tiếp</a></li>
+                </ul>
+            </div>
+            <div>
+                <h5 class="font-semibold mb-4">Liên kết</h5>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a href="#" class="hover:text-white transition-colors">Về chúng tôi</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Tin tức</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Tuyển dụng</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Chính sách</a></li>
+                </ul>
+            </div>
+            <div>
+                <h5 class="font-semibold mb-4">Theo dõi chúng tôi</h5>
+                <div class="flex space-x-4">
+                    <a href="#" class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center hover:bg-blue-700 transition-colors">
+                        <span class="text-sm">f</span>
+                    </a>
+                    <a href="#" class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center hover:bg-red-700 transition-colors">
+                        <span class="text-sm">I</span>
+                    </a>
+                    <a href="#" class="w-8 h-8 bg-pink-600 rounded-full flex items-center justify-center hover:bg-pink-700 transition-colors">
+                        <span class="text-sm">G</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 mt-8 pt-8 text-center text-sm text-gray-400">
+            <p>&copy; 2024 Trung Tâm TIẾNG TRUNG ANLAOSHI XÃ ĐÀN. Tất cả quyền được bảo lưu.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+   

@@ -1,0 +1,76 @@
+﻿@model IEnumerable<tt.Models.Course>
+
+<section id="courses" class="py-16">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-12">
+            <h3 class="text-3xl font-bold text-gray-800 mb-4">Các khóa học</h3>
+            <p class="text-gray-600">Chọn khóa học phù hợp với trình độ và mục tiêu của bạn</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8">
+            @foreach (var course in Model)
+            {
+                // chia các mô tả ngắn thành dòng (split theo dấu '.')
+                var lines = (course.ShortDescription ?? "")
+                .Split('.', System.StringSplitOptions.RemoveEmptyEntries);
+
+                // gán màu header dựa theo loại (nếu DB có cột HeaderColor thì thay switch này)
+                string colorClass = course.CourseName switch
+                {
+                    "Lớp 4 kỹ năng" => "from-blue-500 to-blue-600 bg-blue-600",
+                    "Luyện HSK" => "from-green-500 to-green-600 bg-green-600",
+                    "Ôn thi ĐH (C00)" => "from-red-500 to-red-600 bg-red-600",
+                    "Lớp nghe nói" => "from-yellow-500 to-yellow-600 bg-yellow-600",
+                    "Lớp VIP" => "from-purple-500 to-purple-600 bg-purple-600",
+                    _ => "from-gray-500 to-gray-600 bg-gray-600"
+                };
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden card-hover">
+                    <div class="bg-gradient-to-r @colorClass p-6 text-white">
+                        <h4 class="text-xl font-semibold mb-2">@course.CourseName</h4>
+                        <p class="opacity-90">@course.Subtitle</p>
+                    </div>
+
+                    <div class="p-6">
+                        <ul class="space-y-2 mb-6">
+                            @foreach (var line in lines)
+                            {
+                                <li class="flex items-start">
+                                    <span class="text-green-500 mr-2">✓</span>
+                                    <span>@line.Trim()</span>
+                                </li>
+                            }
+                    </ul>
+
+                        <a href="@Url.Action("Details", "Course", new { id = course.CourseID })"
+                           class="block w-full text-center text-white py-2 rounded-lg transition-colors duration-300
+              @(GetCourseButtonColor(course.CourseName))">
+                            Tìm hiểu ngay
+                        </a>
+
+                </div>
+            </div>
+                        }
+        </div>
+    </div>
+</section>
+@functions {
+    public string GetCourseButtonColor(string courseName)
+    {
+        if (string.IsNullOrEmpty(courseName))
+            return "bg-gray-500 hover:bg-gray-600";
+
+        courseName = courseName.ToLower();
+
+        if (courseName.Contains("kỹ năng"))
+            return "bg-blue-600 hover:bg-blue-700";
+        if (courseName.Contains("hsk"))
+            return "bg-green-600 hover:bg-green-700";
+        if (courseName.Contains("c00"))
+            return "bg-red-600 hover:bg-red-700";
+        if (courseName.Contains("nghe"))
+            return "bg-yellow-600 hover:bg-yellow-700";
+
+        // Mặc định
+        return "bg-purple-600 hover:bg-purple-700";
+    }
+}

@@ -1,0 +1,138 @@
+﻿@model tt.Models.Post
+
+@{
+    ViewData["Title"] = "Chi tiết bài viết";
+}
+
+<div class="pagetitle">
+    <h1>@ViewData["Title"]</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Danh sách Bài viết</a></li>
+            <li class="breadcrumb-item active">Chi tiết</li>
+        </ol>
+    </nav>
+</div>
+<section class="section profile">
+    <div class="row">
+        <div class="col-xl-12">
+
+            <div class="card">
+                <div class="card-body pt-3">
+                    <ul class="nav nav-tabs nav-tabs-bordered">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#profile-overview">Tổng quan</button>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-outline-warning btn-sm ms-auto" asp-action="Edit" asp-route-id="@Model.PostID">
+                                <i class="bi bi-pencil-square"></i> Chỉnh sửa
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@Model.PostID">
+                                <i class="bi bi-trash"></i> Xóa
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="tab-content pt-2">
+
+                        <div class="tab-pane fade show active profile-overview" id="profile-overview">
+                            <h5 class="card-title">Chi tiết bài viết</h5>
+
+                            <div class="row mb-2">
+                                <div class="col-lg-3 col-md-4 label fw-bold">Tiêu đề</div>
+                                <div class="col-lg-9 col-md-8">@Html.DisplayFor(model => model.Title)</div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-lg-3 col-md-4 label fw-bold">Mô tả ngắn</div>
+                                <div class="col-lg-9 col-md-8">@Html.DisplayFor(model => model.Abstract)</div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-lg-3 col-md-4 label fw-bold">Ảnh đại diện</div>
+                                <div class="col-lg-9 col-md-8">
+                                    @if (!string.IsNullOrEmpty(Model.Images))
+                                    {
+                                        <img src="@Model.Images" alt="Ảnh bài viết" style="max-width: 300px; max-height: 300px; border: 1px solid #eee;" class="img-fluid rounded" />
+                                    }
+                                    else
+                                    {
+                                        <span>(Không có ảnh)</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-lg-3 col-md-4 label fw-bold">Nội dung</div>
+                                <div class="col-lg-9 col-md-8">
+                                    @Html.Raw(Model.Contents)
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-lg-3 col-md-4 label fw-bold">Tác giả</div>
+                                <div class="col-lg-9 col-md-8">@Html.DisplayFor(model => model.Author)</div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-lg-3 col-md-4 label fw-bold">Link liên kết</div>
+                                <div class="col-lg-9 col-md-8">
+                                    @if (!string.IsNullOrEmpty(Model.Link))
+                                    {
+                                        <a href="@Model.Link" target="_blank">@Model.Link</a>
+                                    }
+                                    else
+                                    {
+                                        <span>(Không có)</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-lg-3 col-md-4 label fw-bold">Ngày tạo</div>
+                                <div class="col-lg-9 col-md-8">@Model.CreatedDate?.ToString("dd/MM/yyyy HH:mm:ss")</div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-lg-3 col-md-4 label fw-bold">Thứ tự</div>
+                                <div class="col-lg-9 col-md-8">@Html.DisplayFor(model => model.PostOrder)</div>
+                            </div>
+
+                            @*
+                            <div class="row mb-2">
+                                <div class="col-lg-3 col-md-4 label fw-bold">Menu ID</div>
+                                <div class="col-lg-9 col-md-8">@(Model.MenuID.HasValue ? Model.MenuID.Value : "(Không có)")</div>
+                            </div>
+                            *@
+
+                            <div class="row mb-2">
+                                <div class="col-lg-3 col-md-4 label fw-bold">Trạng thái</div>
+                                <div class="col-lg-9 col-md-8">
+                                    @if (Model.IsActive == true)
+                                    {
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span class="badge bg-secondary">Ẩn</span>
+                                    }
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div><div class="mt-4 text-center">
+                        <a asp-action="Edit" asp-route-id="@Model.PostID" class="btn btn-warning"><i class="bi bi-pencil-square"></i> Chỉnh sửa</a>
+                        <a asp-action="Delete" asp-route-id="@Model.PostID" class="btn btn-danger"><i class="bi bi-trash"></i> Xóa</a>
+                        <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>

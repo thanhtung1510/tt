@@ -1,0 +1,114 @@
+﻿@model tt.Models.Post
+
+@{
+    ViewData["Title"] = "Chỉnh sửa bài viết";
+}
+
+<div class="pagetitle">
+    <h1>@ViewData["Title"]</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Danh sách Bài viết</a></li>
+            <li class="breadcrumb-item active">Chỉnh sửa</li>
+        </ol>
+    </nav>
+</div>
+<section class="section">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Thông tin bài viết: @Model.Title</h5>
+
+                    <form class.row g-3" asp-action="Edit" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="PostID" />
+                        <input type="hidden" asp-for="CreatedDate" />
+                        <input type="hidden" asp-for="Images" /> <div class="col-12">
+                            <label asp-for="Title" class="form-label">Tiêu đề <span class="text-danger">*</span></label>
+                            <input type="text" asp-for="Title" class="form-control" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Abstract" class="form-label">Mô tả ngắn (Abstract)</label>
+                            <textarea asp-for="Abstract" class="form-control" style="height: 100px"></textarea>
+                            <span asp-validation-for="Abstract" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Contents" class="form-label">Nội dung</label>
+                            <textarea asp-for="Contents" class="form-control" style="height: 250px"></textarea>
+                            <span asp-validation-for="Contents" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="imageFile" class="form-label">Chọn ảnh đại diện mới (nếu muốn thay đổi)</label>
+                            <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/*" />
+                            @if (!string.IsNullOrEmpty(Model.Images))
+                            {
+                                <div class="mt-2">
+                                    <label>Ảnh hiện tại:</label><br />
+                                    <img src="@Model.Images" alt="Ảnh hiện tại" style="max-width: 150px; max-height: 150px; border: 1px solid #ccc;" />
+                                </div>
+                            }
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <label asp-for="Author" class="form-label">Tác giả</label>
+                            <input type="text" asp-for="Author" class="form-control" />
+                            <span asp-validation-for="Author" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Link" class="form-label">Link (nếu có)</label>
+                            <input type="text" asp-for="Link" class="form-control" />
+                            <span asp-validation-for="Link" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="PostOrder" class="form-label">Thứ tự hiển thị</label>
+                            <input type="number" asp-for="PostOrder" class="form-control" />
+                            <span asp-validation-for="PostOrder" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="MenuID" class="form-label">Menu ID (nếu có)</label>
+                            <input type="number" asp-for="MenuID" class="form-control" />
+                            <span asp-validation-for="MenuID" class="text-danger"></span>
+                        </div>
+
+                        <input type="hidden" asp-for="Category" value="1" />
+                        <input type="hidden" asp-for="Status" value="1" />
+
+
+                        <div class="col-12">
+                            <label class="form-label">Ngày tạo</label>
+                            <input type="text" class="form-control" value="@Model.CreatedDate?.ToString("dd/MM/yyyy HH:mm")" readonly disabled />
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" asp-for="IsActive" value="true">
+                                <label class="form-check-label" asp-for="IsActive">
+                                    Hiển thị (Active)
+                                </label>
+                            </div>
+                            @{
+                                // ASP.NET Core tự động tạo input hidden cho bool khi dùng Tag Helper
+                            }
+                        </div>
+
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary">Cập nhật</button>
+                            <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

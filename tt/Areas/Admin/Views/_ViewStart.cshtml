@@ -1,0 +1,12 @@
+﻿@{
+    var path = Context.Request.Path.Value?.ToLower();
+
+    if (path != null && path.Contains("/account/login"))
+    {
+        Layout = "~/Areas/Admin/Views/Shared/_LayoutLogin.cshtml";
+    }
+    else
+    {
+        Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    }
+}

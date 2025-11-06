@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = "Thanh toán Thành công";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+
+            <i class="fas fa-check-circle fa-5x text-success mb-4"></i>
+
+            <h1 class="display-4 text-success">Thanh toán Thành công!</h1>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <p class="lead">@TempData["SuccessMessage"]</p>
+            }
+            else
+            {
+                <p class="lead">Cảm ơn bạn đã hoàn tất thanh toán.</p>
+            }
+
+            <hr class="my-4">
+
+            <p>
+                Bạn có thể kiểm tra lịch học mới cập nhật trong trang cá nhân của mình.
+            </p>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                <a class="btn btn-primary btn-lg" asp-controller="User" asp-action="MySchedule">
+                    <i class="fas fa-calendar-alt"></i> Xem lịch học của tôi
+                </a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Home" asp-action="Index">
+                    Về trang chủ
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>

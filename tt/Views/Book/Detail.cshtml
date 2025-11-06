@@ -1,0 +1,463 @@
+﻿@model tt.Models.Book
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor // Inject để kiểm tra login
+@using System.Linq 
+
+@{
+    ViewData["Title"] = Model?.NameBook ?? "Chi tiết Sách";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // Đảm bảo layout đúng
+
+    // Đường dẫn ảnh, dùng placeholder nếu không có
+    var imageUrl = !string.IsNullOrEmpty(Model?.Image) ? Model.Image : "~/image/placeholder-book.png";
+
+    // Kiểm tra tình trạng hàng và số lượng tối đa
+    bool isOutOfStock = Model?.Stock <= 0;
+    int maxQuantity = Model?.Stock > 0 ? Model.Stock : 0;
+
+    // Lấy UserId từ session (Nhất quán key "UserID")
+    var currentUserId = HttpContextAccessor.HttpContext.Session.GetInt32("UserID");
+
+    // Lấy và sắp xếp đánh giá sách theo thời gian mới nhất
+    var reviews = Model?.Reviews?.OrderByDescending(r => r.CreatedAt).ToList() ?? new List<BookReview>();
+    // Tính rating trung bình (nếu có)
+    double averageRating = reviews.Any() ? reviews.Average(r => r.Rating) : 0;
+    int fullStars = (int)averageRating;
+    bool hasHalfStar = (averageRating - fullStars) >= 0.5;
+}
+
+<div class="bg-gray-100 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="container mx-auto max-w-6xl">
+
+        @if (Model == null)
+        {
+            @* ... Phần báo lỗi không tìm thấy sách ... *@
+             <div class="text-center py-10 bg-white rounded-lg shadow">
+                 <p class="text-gray-500">Không tìm thấy thông tin sách.</p>
+                 <div class="mt-6">
+                     <a asp-action="Index" asp-controller="Book" class="text-red-600 hover:underline">
+                         ← Quay lại danh mục sách
+                     </a>
+                 </div>
+             </div>
+        }
+        else
+        {
+            <!-- Phần Chi tiết Sách -->
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden border border-gray-200 mb-12">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 p-4 md:p-6 lg:p-8">
+
+                    <!-- Cột Ảnh (Chiếm 2/5) -->
+                    <div class="lg:col-span-2">
+                        <div class="aspect-w-1 aspect-h-1 sticky top-24">
+                            <img id="mainBookImage" src="@Url.Content(imageUrl)"
+                                 alt="@Model.NameBook"
+                                 class="w-full h-full object-contain rounded-md border border-gray-200 bg-white p-2"
+                                 onerror="this.onerror=null; this.src='/image/placeholder-book.png';" />
+                            @* Thêm thumbnail nếu cần *@
+                        </div>
+                    </div>
+
+                    <!-- Cột Thông tin & Mua hàng (Chiếm 3/5) -->
+                    <div class="lg:col-span-3 flex flex-col">
+                        <nav aria-label="Breadcrumb" class="mb-4 text-xs text-gray-500">
+                             <ol class="flex items-center space-x-1">
+                                 <li><a asp-action="Index" asp-controller="Home" class="hover:underline">Trang chủ</a></li>
+                                 <li><span class="mx-1">/</span></li>
+                                 <li><a asp-action="Index" asp-controller="Book" class="hover:underline">Sách</a></li>
+                                 <li><span class="mx-1">/</span></li>
+                                 <li class="font-medium text-gray-700 truncate" title="@Model.NameBook">@Model.NameBook</li>
+                             </ol>
+                        </nav>
+
+                        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 leading-tight">
+                            @Model.NameBook
+                        </h1>
+
+                        <!-- Phần hiển thị sao đánh giá -->
+                        <div class="flex items-center space-x-2 text-sm mb-3">
+                             @if (reviews.Any())
+                             {
+                                 <div class="flex text-yellow-400" title="Đánh giá: @averageRating.ToString("0.0")/5">
+                                     @for (int i = 0; i < 5; i++)
+                                     {
+                                         if (i < fullStars) {
+                                             <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+                                         } else if (i == fullStars && hasHalfStar) {
+                                             <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0v12.825l2.939 2.135 1.123-6.545-4.756-4.635 6.572.955L10 15z M10 0v12.825L7.061 15l-1.123 6.545 4.756-4.635-6.572-.955L10 0z"/></svg> <!-- Half star -->
+                                         } else {
+                                             <svg class="w-4 h-4 text-gray-300 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+                                         }
+                                     }
+                                 </div>
+                                 <a href="#reviews" class="text-blue-600 hover:underline">(@reviews.Count đánh giá)</a>
+                             } else {
+                                  <span class="text-gray-400">Chưa có đánh giá</span>
+                             }
+                        </div>
+
+
+                        <div class="bg-gray-50 rounded p-4 mb-4 border border-gray-100">
+                            <p class="text-red-600 font-bold text-3xl">
+                                @Model.Price.ToString("N0") đ
+                            </p>
+                        </div>
+
+                        <div class="mb-5 border-t pt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Trạng thái:</label>
+                             @if (isOutOfStock)
+                             {
+                                 <span class="inline-flex items-center text-sm font-medium px-3 py-1 rounded-full bg-red-100 text-red-700">
+                                     <svg class="w-3 h-3 mr-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L10 8.586 7.707 6.293a1 1 0 00-1.414 1.414L8.586 10l-2.293 2.293a1 1 0 001.414 1.414L10 11.414l2.293 2.293a1 1 0 001.414-1.414L11.414 10l2.293-2.293z" clip-rule="evenodd"></path></svg>
+                                     Hết hàng
+                                 </span>
+                             }
+                             else
+                             {
+                                 <span class="inline-flex items-center text-sm font-medium px-3 py-1 rounded-full bg-green-100 text-green-700">
+                                     <svg class="w-3 h-3 mr-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-10.707a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                                     Còn hàng
+                                 </span>
+                                 <span class="text-sm text-gray-500 ml-3">(Còn lại: @Model.Stock)</span>
+                             }
+                        </div>
+
+                        <!-- Bộ chọn số lượng -->
+                        <div class="mb-6 border-t pt-4">
+                            <label for="quantity" class="block text-sm font-medium text-gray-700 mb-2">Số lượng</label>
+                            <div class="flex items-center border border-gray-300 rounded-md w-32">
+                                <button type="button" onclick="changeQuantity(-1)" class="px-3 py-1.5 text-gray-600 hover:bg-gray-100 rounded-l-md focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed" @(isOutOfStock ? "disabled" : "") id="decreaseQtyBtn">
+                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
+                                </button>
+                                <input type="number" id="quantity" name="quantity" value="@(isOutOfStock ? 0 : 1)" min="1" max="@maxQuantity"
+                                       class="w-full text-center border-l border-r border-gray-300 py-1.5 focus:outline-none focus:ring-1 focus:ring-red-500 focus:border-red-500 disabled:bg-gray-100" @(isOutOfStock ? "disabled" : "")
+                                       onchange="validateQuantity()">
+                                <button type="button" onclick="changeQuantity(1)" class="px-3 py-1.5 text-gray-600 hover:bg-gray-100 rounded-r-md focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed" @(isOutOfStock ? "disabled" : "") id="increaseQtyBtn">
+                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                </button>
+                            </div>
+                            <span id="qtyError" class="text-xs text-red-500 mt-1 hidden">Số lượng không hợp lệ.</span>
+                        </div>
+
+                        <!-- Nút Thêm giỏ hàng và Mua ngay -->
+                        <div class="mt-auto pt-6 border-t border-gray-200 flex flex-col sm:flex-row gap-3">
+                             @if (isOutOfStock)
+                             {
+                                 <button type="button" disabled class="w-full flex items-center justify-center px-6 py-3 bg-gray-400 text-white rounded-lg cursor-not-allowed text-base font-medium shadow opacity-75">
+                                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                     Đã hết hàng
+                                 </button>
+                             }
+                             else
+                             {
+                                 <button type="button" onclick="addToCart()" class="w-full sm:w-auto flex-1 flex items-center justify-center px-6 py-3 bg-red-100 text-red-700 rounded-lg border border-red-300 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-400 transition duration-150 ease-in-out text-base font-medium shadow-sm">
+                                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                     Thêm Vào Giỏ Hàng
+                                 </button>
+
+                                 <button type="button" onclick="buyNow()" class="w-full sm:w-auto flex-1 flex items-center justify-center px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition duration-150 ease-in-out text-base font-medium shadow">
+    Mua Ngay
+</button>
+                             }
+                        </div>
+                        <div class="mt-4 text-center">
+                            <a asp-action="Index" asp-controller="Book" class="text-sm text-gray-500 hover:text-red-600 hover:underline">
+                                ← Quay lại danh mục sách
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+      
+
+
+            <!-- Phần Đánh giá Sản phẩm (Đã thêm) -->
+            <section id="reviews" class="bg-white rounded-lg shadow-lg overflow-hidden border border-gray-200 p-6 md:p-8">
+                 <h2 class="text-xl font-bold text-gray-800 mb-6 border-b pb-3">
+                     Đánh giá sản phẩm (@reviews.Count)
+                 </h2>
+
+                 <!-- Hiển thị thông báo (Thêm nếu cần) -->
+                 @if (TempData["ReviewSuccess"] != null)
+                 {
+                    <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-md shadow mb-6" role="alert">
+                        <p>@TempData["ReviewSuccess"]</p>
+                    </div>
+                 }
+                 @if (TempData["ReviewError"] != null)
+                 {
+                    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md shadow mb-6" role="alert">
+                        <p>@TempData["ReviewError"]</p>
+                    </div>
+                 }
+
+
+                 <!-- Form gửi đánh giá -->
+                 @if (currentUserId != null)
+                 {
+                     <form asp-action="AddReview" asp-controller="Book" method="post" class="mb-8 bg-gray-50 p-6 rounded-lg border border-gray-200">
+                         @Html.AntiForgeryToken()
+                         <input type="hidden" name="bookId" value="@Model.BookID" />
+                         <div class="mb-4">
+                             <label for="rating" class="block text-sm font-medium text-gray-700 mb-2">Đánh giá của bạn:</label>
+                             <div class="flex items-center space-x-1 rating-stars">
+                                 @for (int i = 5; i >= 1; i--)
+                                 {
+                                     <input type="radio" id="star@(i)" name="rating" value="@i" class="hidden peer" required />
+                                     <label for="star@(i)" class="cursor-pointer text-gray-300 peer-hover:text-yellow-400 hover:text-yellow-400 peer-checked:text-yellow-400 transition duration-150 ease-in-out" title="@i sao">
+                                         <svg class="w-6 h-6 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+                                     </label>
+                                 }
+                             </div>
+                         </div>
+                         <div>
+                             <label for="comment" class="block text-sm font-medium text-gray-700 mb-2">Bình luận (tùy chọn):</label>
+                             <textarea name="comment" rows="3"
+                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring focus:ring-red-200 focus:ring-opacity-50"
+                                       placeholder="Chia sẻ cảm nhận của bạn về cuốn sách này..." maxlength="1000"></textarea>
+                              <p class="mt-1 text-xs text-gray-500">Tối đa 1000 ký tự.</p>
+                         </div>
+                         <div class="mt-4 text-right">
+                             <button type="submit" class="inline-flex justify-center py-2 px-6 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition duration-150 ease-in-out">
+                                 Gửi đánh giá
+                             </button>
+                         </div>
+                     </form>
+                 }
+                 else
+                 {
+                     <div class="mb-8 bg-blue-50 border border-blue-200 p-4 rounded-md text-center">
+                         <p class="text-sm text-blue-700">
+                             Vui lòng <a asp-action="Login" asp-controller="Account" asp-route-returnUrl="@Url.Action("Detail", "Book", new { id = Model.BookID })" class="font-semibold text-blue-600 hover:underline">đăng nhập</a> để gửi đánh giá.
+                         </p>
+                     </div>
+                 }
+
+                 <!-- Danh sách đánh giá -->
+                 <div class="space-y-6">
+                     @if (reviews.Any())
+                     {
+                         @foreach (var review in reviews)
+                         {
+                             <div class="flex items-start space-x-3 sm:space-x-4 border-t border-gray-100 pt-6 first:border-t-0 first:pt-0">
+                                 <div class="flex-shrink-0 pt-1">
+                                      <span class="inline-block h-10 w-10 sm:h-12 sm:w-12 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center ring-1 ring-gray-200">
+                                          <svg class="h-6 w-6 sm:h-7 sm:w-7 text-gray-400" fill="currentColor" viewBox="0 0 24 24"> <path d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                                      </span>
+                                 </div>
+                                 <div class="flex-1">
+                                     <div class="flex flex-wrap justify-between items-center mb-1 gap-x-2">
+                                          <p class="text-sm font-semibold text-gray-800">
+                                               @(review.User?.UserName ?? "Người dùng ẩn danh")
+                                          </p>
+                                          <p class="text-xs text-gray-500 flex-shrink-0" title="@review.CreatedAt.ToString("F")">
+                                               @review.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                          </p>
+                                     </div>
+                                      <!-- Hiển thị sao -->
+                                      <div class="flex text-yellow-400 mb-2" title="@review.Rating sao">
+                                           @for (int i = 0; i < review.Rating; i++) {
+                                               <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+                                           }
+                                           @for (int i = review.Rating; i < 5; i++) {
+                                               <svg class="w-4 h-4 text-gray-300 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
+                                           }
+                                      </div>
+                                       @if (!string.IsNullOrEmpty(review.Comment))
+                                       {
+                                            <p class="text-sm text-gray-700 leading-relaxed break-words bg-gray-50 p-3 rounded-md border border-gray-100">
+                                                 @review.Comment
+                                            </p>
+                                       }
+                                 </div>
+                             </div>
+                         }
+                     }
+                     else
+                     {
+                         <p class="text-gray-500 text-center py-6 border-t border-gray-100 mt-6">Chưa có đánh giá nào cho cuốn sách này.</p>
+                     }
+                 </div>
+            </section>
+
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model != null) // Chỉ chạy script nếu Model không null
+    {
+        <script>
+            const quantityInput = document.getElementById('quantity');
+            const decreaseBtn = document.getElementById('decreaseQtyBtn');
+            const increaseBtn = document.getElementById('increaseQtyBtn');
+            const qtyError = document.getElementById('qtyError');
+            // Kiểm tra nếu quantityInput tồn tại trước khi truy cập max
+            const maxQty = quantityInput ? parseInt(quantityInput.max) : 0;
+            // Lấy BookID từ Model (an toàn hơn)
+            const bookId = @(Model?.BookID ?? 0);
+
+            function changeQuantity(amount) {
+                if (!quantityInput) return; // Thoát nếu không có ô số lượng
+                let currentValue = parseInt(quantityInput.value);
+                // Kiểm tra NaN, gán mặc định là 1 nếu lỗi
+                if (isNaN(currentValue)) currentValue = 1;
+
+                let newValue = currentValue + amount;
+
+                // Giới hạn giá trị
+                if (newValue < 1) newValue = 1;
+                // Kiểm tra maxQty trước khi so sánh
+                if (maxQty > 0 && newValue > maxQty) newValue = maxQty;
+                else if (maxQty === 0) newValue = 0; // Nếu maxQty là 0 (hết hàng)
+
+                quantityInput.value = newValue;
+                validateQuantity(); // Kiểm tra và cập nhật trạng thái nút
+            }
+
+            function validateQuantity() {
+                 if (!quantityInput) return true; // Luôn hợp lệ nếu không có ô số lượng
+
+                 let currentValue = parseInt(quantityInput.value);
+                 let isValid = true;
+
+                 // Kiểm tra NaN và số âm
+                 if (isNaN(currentValue) || currentValue < 1) {
+                     // Nếu maxQty > 0 thì đặt là 1, ngược lại đặt là 0
+                     quantityInput.value = maxQty > 0 ? 1 : 0;
+                     currentValue = parseInt(quantityInput.value);
+                     // Chỉ coi là không hợp lệ nếu có thể mua (maxQty > 0) và giá trị ban đầu không phải NaN
+                     if (maxQty > 0 && !isNaN(parseInt(quantityInput.getAttribute('value')))) isValid = false;
+                 }
+                 // Kiểm tra vượt quá số lượng tối đa (chỉ khi maxQty > 0)
+                 else if (maxQty > 0 && currentValue > maxQty) {
+                     quantityInput.value = maxQty;
+                     currentValue = maxQty;
+                     isValid = false;
+                     qtyError.textContent = `Chỉ còn ${maxQty} sản phẩm.`;
+                     qtyError.classList.remove('hidden');
+                 } else {
+                      qtyError.classList.add('hidden');
+                 }
+
+                 // Cập nhật trạng thái nút +/- (chỉ khi có nút)
+                 if (decreaseBtn) decreaseBtn.disabled = currentValue <= 1 || maxQty === 0;
+                 if (increaseBtn) increaseBtn.disabled = currentValue >= maxQty || maxQty === 0;
+
+                 return isValid; // Trả về true nếu số lượng nằm trong khoảng hợp lệ (hoặc không thể mua)
+            }
+
+             // Hàm thêm vào giỏ hàng (cần cập nhật URL với số lượng)
+             function addToCart() {
+                  if (validateQuantity()) {
+                       if (!quantityInput || parseInt(quantityInput.value) === 0) {
+                            alert('Sản phẩm đã hết hàng hoặc số lượng không hợp lệ.'); // Thông báo nếu hết hàng/lỗi
+                            return;
+                       }
+                       const selectedQuantity = parseInt(quantityInput.value);
+
+                       if (bookId > 0) {
+                            const addToCartUrl = `@Url.Action("AddToCart", "Cart")?id=${bookId}&quantity=${selectedQuantity}`;
+                            window.location.href = addToCartUrl; // Chuyển hướng
+                       } else {
+                            console.error("Không tìm thấy BookID."); // Log lỗi nếu không có BookID
+                       }
+
+                  } else {
+                       // Có thể hiển thị thông báo lỗi rõ ràng hơn nếu số lượng không hợp lệ
+                       if (qtyError && !qtyError.classList.contains('hidden')) {
+                            // Lỗi đã hiển thị
+                       } else {
+                            alert('Vui lòng nhập số lượng hợp lệ.');
+                       }
+                  }
+             }
+           
+// ... (hàm validateQuantity() và addToCart() của bạn ở trên)
+
+// === THÊM HÀM MỚI NÀY VÀO ===
+function buyNow() {
+    if (validateQuantity()) {
+        if (!quantityInput || parseInt(quantityInput.value) === 0) {
+            alert('Sản phẩm đã hết hàng hoặc số lượng không hợp lệ.');
+            return;
+        }
+        const selectedQuantity = parseInt(quantityInput.value);
+
+        if (bookId > 0) {
+            // Chuyển hướng đến action BuyNow mới trong OrderController
+            const buyNowUrl = `@Url.Action("BuyNow", "Order")?id=${bookId}&quantity=${selectedQuantity}`;
+            window.location.href = buyNowUrl; // Chuyển hướng
+        } else {
+            console.error("Không tìm thấy BookID.");
+        }
+    }
+}
+// =============================
+
+// ... (code còn lại của script) ...
+
+              // Thêm listener để validate khi người dùng tự nhập số (chỉ khi có ô nhập)
+              if (quantityInput) {
+                   quantityInput.addEventListener('input', validateQuantity);
+                   // Chạy validate lần đầu khi tải trang để disable nút nếu cần
+                   validateQuantity();
+              }
+
+             // CSS cho rating stars hover/checked (Thêm vào <style> hoặc file CSS)
+             const ratingStarsCSS = `
+               .rating-stars > input:checked ~ label, /* Các sao sau sao được chọn */
+               .rating-stars:not(:checked) > label:hover, /* Hover sao */
+               .rating-stars:not(:checked) > label:hover ~ label { /* Hover các sao sau sao được hover */
+                 color: #facc15; /* Tailwind yellow-400 */
+               }
+               .rating-stars > input:checked + label:hover, /* Hover sao đang được chọn */
+               .rating-stars > input:checked ~ label:hover, /* Hover các sao sau sao được chọn */
+               .rating-stars > label:hover ~ input:checked ~ label, /* Hover sao trước sao được chọn */
+               .rating-stars > input:checked ~ label:hover ~ label {
+                 color: #fbbf24; /* Tailwind yellow-500 */
+               }
+             `;
+             const styleSheet = document.createElement("style");
+             styleSheet.type = "text/css";
+             styleSheet.innerText = ratingStarsCSS;
+             document.head.appendChild(styleSheet);
+
+        </script>
+    }
+}
+
+<style>
+/* Đảo ngược thứ tự label để CSS :hover ~ hoạt động đúng */
+.rating-stars {
+  display: flex;
+  flex-direction: row-reverse; /* Đảo ngược lại */
+  justify-content: flex-end; /* Đẩy sao về bên trái */
+}
+
+/* Thêm style cho prose nếu cần */
+.prose img {
+     max-width: 100%;
+     height: auto;
+     border-radius: 0.5rem; /* rounded-lg */
+     margin-top: 1.5em;
+     margin-bottom: 1.5em;
+}
+.prose h2 { font-size: 1.5rem; /* text-xl */ font-weight: 700; margin-top: 2em; margin-bottom: 1em; }
+.prose p { margin-top: 1.25em; margin-bottom: 1.25em; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+/* Style cho mô tả sản phẩm giữ xuống dòng */
+div[style*="white-space: pre-wrap"] {
+ font-family: inherit;
+ font-size: 1rem;
+ color: inherit;
+ line-height: 1.75;
+ margin-top: 1.25em;
+ margin-bottom: 1.25em;
+}
+.prose > div[style*="white-space: pre-wrap"]:first-child { margin-top: 0; }
+.prose > div[style*="white-space: pre-wrap"]:last-child { margin-bottom: 0; }
+
+</style>
+

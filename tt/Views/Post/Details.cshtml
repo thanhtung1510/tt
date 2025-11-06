@@ -1,0 +1,277 @@
+﻿@model tt.Models.Post // Model là một bài viết cụ thể
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor // Inject để kiểm tra login
+
+@{
+    ViewData["Title"] = Model?.Title ?? "Chi tiết bài viết"; // Lấy tiêu đề bài viết
+
+    // SỬA LỖI ẢNH: Sử dụng trực tiếp đường dẫn từ CSDL (ví dụ: ~/image/posts/a.jpg)
+    var imageUrl = Model?.Images; // Chỉ cần lấy giá trị từ Model.Images
+
+    var currentUserId = HttpContextAccessor.HttpContext.Session.GetInt32("UserID"); // Lấy UserId từ session
+    // Sắp xếp comments theo thời gian mới nhất lên đầu
+    var comments = Model?.Comments?.OrderByDescending(c => c.CreatedAt).ToList() ?? new List<PostComment>();
+}
+
+<div class="bg-gray-50 py-12 min-h-screen">
+    @* Thêm min-h-screen *@
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+
+        @if (Model == null)
+        {
+            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md shadow-md mb-6" role="alert">
+                <p class="font-bold">Lỗi!</p>
+                <p>Không tìm thấy bài viết hoặc bài viết đã bị xóa.</p>
+                <div class="mt-4">
+                    <a asp-action="Index" asp-controller="Home" class="text-red-600 hover:text-red-800 font-medium transition duration-150 ease-in-out">
+                        ← Quay lại trang chủ
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Phần hiển thị chi tiết bài viết -->
+            <article class="bg-white rounded-xl shadow-lg overflow-hidden mb-12 border border-gray-200">
+                @if (!string.IsNullOrEmpty(imageUrl)) // Kiểm tra imageUrl đã được gán giá trị chưa
+                {
+                    <img src="@Url.Content(imageUrl)" alt="@Model.Title" class="w-full h-64 sm:h-80 md:h-96 object-cover bg-gray-100" @* Thêm bg-gray-100 *@
+                         onerror="this.onerror=null; this.src='https://placehold.co/1200x500/EFEFEF/AAAAAA?text=Image+Not+Found'; this.alt='Image not found'; this.style.objectFit='contain';" /> @* Cải thiện fallback *@
+                }
+                else
+                {
+                    @* Ảnh placeholder mặc định nếu Model.Images rỗng *@
+                    <div class="w-full h-64 sm:h-80 md:h-96 bg-gray-200 flex items-center justify-center text-gray-400">
+                        <span>No Image Available</span>
+                    </div>
+                }
+
+                <div class="p-6 sm:p-8 lg:p-10">
+                    <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4 leading-tight">
+                        @Model.Title
+                    </h1>
+                    <div class="flex flex-wrap items-center text-sm text-gray-500 mb-6 gap-x-4 gap-y-1">
+                        @* Dùng flex-wrap và gap *@
+                        <span class="inline-flex items-center">
+                            @* Dùng inline-flex *@
+                            <svg class="w-4 h-4 mr-1.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                            @Model.Author
+                        </span>
+                        <span class="inline-flex items-center">
+                            @* Dùng inline-flex *@
+                            <svg class="w-4 h-4 mr-1.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            @Model.CreatedDate?.ToString("dd/MM/yyyy")
+                        </span>
+                        <span class="inline-flex items-center">
+                            @* Dùng inline-flex *@
+                            <svg class="w-4 h-4 mr-1.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            @comments.Count Bình luận
+                        </span>
+                    </div>
+
+                    @* SỬA NỘI DUNG: Dùng whitespace-pre-wrap để giữ xuống dòng cho text thuần *@
+                    <div class="prose prose-lg max-w-none text-gray-700 leading-relaxed mt-6">
+                        @if (!string.IsNullOrEmpty(Model.Contents))
+                        {
+                            // Kiểm tra xem nội dung có vẻ là HTML không (ví dụ: chứa thẻ <p> hoặc <br>)
+                            if (Model.Contents.Contains("<p") || Model.Contents.Contains("<br"))
+                            {
+                                @Html.Raw(Model.Contents) @* Hiển thị nếu là HTML *@
+                            }
+                            else
+                            {
+                                // Nếu không phải HTML, dùng thẻ p với whitespace-pre-wrap
+                                <p class="whitespace-pre-wrap">@Model.Contents</p>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-gray-500 italic">Bài viết này chưa có nội dung.</p>
+                        }
+                    </div>
+                </div>
+                <div class="px-6 sm:px-8 lg:px-10 pb-6 text-right border-t border-gray-200 pt-4 mt-8">
+                    @* Thêm border và margin top *@
+                    <a asp-action="Index" asp-controller="Home" class="text-red-600 hover:text-red-800 font-medium transition duration-150 ease-in-out hover:underline">
+                        ← Quay lại trang chủ
+                    </a>
+                </div>
+            </article>
+
+            <!-- Phần Bình luận (Giữ nguyên cấu trúc HTML, CSS đã đẹp) -->
+            <section id="comments" class="bg-white rounded-xl shadow-lg p-6 sm:p-8 lg:p-10 border border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b border-gray-200 pb-4">
+                    @* Cải thiện heading *@
+                    Bình luận (@comments.Count)
+                </h2>
+
+                <!-- Hiển thị thông báo (nếu có) -->
+                @if (TempData["CommentSuccess"] != null)
+                {
+                    <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-md shadow mb-6" role="alert">
+                        <p>@TempData["CommentSuccess"]</p>
+                    </div>
+                }
+                @if (TempData["CommentError"] != null)
+                {
+                    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md shadow mb-6" role="alert">
+                        <p>@TempData["CommentError"]</p>
+                    </div>
+                }
+
+
+                <!-- Form gửi bình luận -->
+                @if (currentUserId != null) // Chỉ hiển thị form nếu đã đăng nhập
+                {
+                    <form asp-action="AddComment" asp-controller="Post" method="post" class="mb-8 bg-gray-50 p-6 rounded-lg border border-gray-200">
+                        @* Cải thiện form style *@
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="postId" value="@Model.PostID" />
+                        <div>
+                            <label for="commentContent" class="block text-sm font-medium text-gray-700 mb-2">Viết bình luận của bạn:</label>
+                            <textarea name="commentContent" rows="4"
+                              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring focus:ring-red-200 focus:ring-opacity-50"
+                              placeholder="Nhập bình luận (tối đa 1000 ký tự)..." required maxlength="1000"></textarea>
+                            <p class="mt-1 text-xs text-gray-500">Tối đa 1000 ký tự.</p>
+                        </div>
+                        <div class="mt-4 text-right">
+                            <button type="submit" class="inline-flex justify-center py-2 px-6 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition duration-150 ease-in-out">
+                                Gửi bình luận
+                            </button>
+                        </div>
+                    </form>
+                }
+                else // Nếu chưa đăng nhập
+                {
+                    <div class="mb-8 bg-blue-50 border border-blue-200 p-4 rounded-md text-center">
+                        @* Cải thiện thông báo login *@
+                        <p class="text-sm text-blue-700">
+                            Vui lòng <a asp-action="Login" asp-controller="Account" asp-route-returnUrl="@Url.Action("Details", "Post", new { id = Model.PostID })" class="font-semibold text-blue-600 hover:underline">đăng nhập</a> để gửi bình luận.
+                        </p>
+                    </div>
+                }
+
+                <!-- Danh sách bình luận -->
+                <div class="space-y-6">
+                    @if (comments.Any())
+                    {
+                        @foreach (var comment in comments)
+                        {
+                            <div class="flex items-start space-x-3 sm:space-x-4 border-t border-gray-100 pt-6 first:border-t-0 first:pt-0">
+                                @* Thêm border phân cách *@
+                                <div class="flex-shrink-0 pt-1">
+                                    <span class="inline-block h-10 w-10 sm:h-12 sm:w-12 rounded-full overflow-hidden bg-gray-100 flex items-center justify-center ring-1 ring-gray-200">
+                                        @* Cải thiện avatar *@
+                                        <svg class="h-6 w-6 sm:h-7 sm:w-7 text-gray-400" fill="currentColor" viewBox="0 0 24 24"> <path d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                                    </span>
+                                </div>
+                                <div class="flex-1">
+                                    @* Bỏ border ở đây *@
+                                    <div class="flex flex-wrap justify-between items-baseline mb-1 gap-x-2">
+                                        @* Dùng flex-wrap *@
+                                        <p class="text-sm font-semibold text-gray-800">
+                                            @* Sửa lỗi: Truy cập UserName từ User, không phải UserName.UserName *@
+                                            @(comment.UserName?.UserName ?? "Người dùng ẩn danh")
+                                        </p>
+                                        <p class="text-xs text-gray-500 flex-shrink-0" title="@comment.CreatedAt.ToString("F")">
+                                            @comment.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                        </p>
+                                    </div>
+                                    <p class="text-sm text-gray-700 leading-relaxed break-words bg-gray-50 p-3 rounded-md border border-gray-100">
+                                        @* Thêm background + padding *@
+                                        @comment.Content
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-gray-500 text-center py-6 border-t border-gray-100 mt-6">Chưa có bình luận nào. Hãy là người đầu tiên!</p> @* Cải thiện no-comment message *@
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>
+
+<!-- CSS cho lớp prose (Đã có) -->
+<style>
+    /* CSS cho .prose giữ nguyên như trước */
+    .prose img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 0.5rem;
+        margin-top: 1.5em;
+        margin-bottom: 1.5em;
+    }
+
+    .prose h2 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        margin-top: 2em;
+        margin-bottom: 1em;
+    }
+
+    .prose h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-top: 1.75em;
+        margin-bottom: 0.8em;
+    }
+
+    .prose p {
+        margin-top: 1.25em;
+        margin-bottom: 1.25em;
+    }
+
+    .prose ul, .prose ol {
+        margin-top: 1.25em;
+        margin-bottom: 1.25em;
+        padding-left: 1.75em;
+    }
+
+    .prose li {
+        margin-top: 0.5em;
+        margin-bottom: 0.5em;
+    }
+
+    .prose a {
+        color: #DC2626;
+        text-decoration: none;
+        font-weight: 500;
+    }
+        /* Thêm font-weight */
+        .prose a:hover {
+            text-decoration: underline;
+        }
+
+    .prose {
+        color: #374151;
+        line-height: 1.75;
+    }
+
+        .prose > :first-child {
+            margin-top: 0;
+        }
+
+        .prose > :last-child {
+            margin-bottom: 0;
+        }
+        /* Thêm style cho code block nếu cần */
+        .prose pre {
+            background-color: #f3f4f6;
+            padding: 1em;
+            border-radius: 0.375rem;
+            overflow-x: auto;
+        }
+
+        .prose code {
+            font-family: monospace;
+        }
+    /* Thêm style cho whitespace-pre-wrap */
+    .whitespace-pre-wrap {
+        white-space: pre-wrap;
+    }
+</style>
+

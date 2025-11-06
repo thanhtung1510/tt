@@ -1,0 +1,148 @@
+﻿@using System.Linq
+@model IEnumerable<tt.Models.Post>
+
+@{
+    var posts = (Model ?? Enumerable.Empty<tt.Models.Post>())
+        .OrderByDescending(p => p.CreatedDate)
+        .ToList();
+    var slidesCount = posts.Count;
+}
+
+<section id="post" class="py-16 bg-white">
+    <div class="container mx-auto px-6">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Về chúng tôi</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">Bạn muốn tìm hiểu rõ hơn về chúng tôi?</p>
+        </div>
+
+        <div class="swiper relative">
+            <div class="swiper-wrapper">
+
+                @foreach (var post in posts)
+                {
+                    <div class="swiper-slide h-auto">
+                        <div class="flex flex-col h-full bg-white rounded-lg shadow-md overflow-hidden transition-shadow duration-300 hover:shadow-xl">
+                            <!-- SỬA LỖI: Đổi "Home" thành "Post" -->
+                            <a asp-controller="Post" asp-action="Details" asp-route-id="@post.PostID" class="block h-52 overflow-hidden">
+                                <img src="@Url.Content(post.Images ?? "~/images/default.jpg")"
+                                     alt="@post.Title"
+                                     class="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                                     onerror="this.onerror=null; this.src='https://placehold.co/600x300/EFEFEF/AAAAAA?text=Image+Not+Found';" />
+                            </a>
+
+                            <div class="p-4 flex flex-col flex-grow">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-1">@post.Title</h3>
+                                <p class="text-sm text-gray-500 mb-2">
+                                    @(post.CreatedDate?.ToString("dd/MM/yyyy"))
+                                    @if (!string.IsNullOrEmpty(post.Author))
+                                    {
+                                        <span> - @post.Author</span>
+                                    }
+                                </p>
+                                <p class="text-gray-700 text-sm flex-grow mb-3">
+                                    @{
+                                        string text = "";
+                                        // Ưu tiên Abstract, nếu không có thì dùng Contents
+                                        string content = !string.IsNullOrEmpty(post.Abstract) ? post.Abstract : post.Contents;
+                                        if (!string.IsNullOrEmpty(content))
+                                        {
+                                            // Rút gọn nội dung (ví dụ: tối đa 100 ký tự)
+                                            text = content.Length > 100 ? content.Substring(0, 100) + "…" : content;
+                                            // Cân nhắc dùng phương thức loại bỏ thẻ HTML nếu Contents là HTML
+                                            // text = System.Text.RegularExpressions.Regex.Replace(text, "<.*?>", String.Empty);
+                                        }
+                                    }
+                                    @text
+                                </p>
+                                <!-- SỬA LỖI: Đổi "Home" thành "Post" -->
+                                <a class="text-red-600 font-semibold mt-auto" asp-controller="Post" asp-action="Details" asp-route-id="@post.PostID">Đọc thêm →</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            <!-- Các thành phần Swiper khác (Giữ nguyên) -->
+            <div class="swiper-pagination !bottom-0 !top-auto pt-6"></div>
+            <div class="swiper-button-prev"></div>
+            <div class="swiper-button-next"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Link CSS/JS và Style/Script của Swiper (Giữ nguyên) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<style>
+    /* Ẩn các nút điều hướng trên mobile, chỉ dùng pagination */
+    .swiper-button-next,
+    .swiper-button-prev {
+        display: none;
+    }
+
+    /* Hiển thị nút trên desktop */
+    @@media (min-width: 768px) {
+        .swiper-button-next,
+        .swiper-button-prev {
+            display: flex; /* Hiển thị lại nút */
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: #fff; /* Nền trắng */
+            color: #dc2626; /* Màu đỏ (Tailwind red-600) */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+            .swiper-button-next:hover,
+            .swiper-button-prev:hover {
+                background-color: #dc2626; /* Nền đỏ khi hover */
+                color: #fff; /* Chữ trắng khi hover */
+            }
+
+            .swiper-button-next::after,
+            .swiper-button-prev::after {
+                font-size: 18px; /* Kích thước icon mũi tên */
+                font-weight: 900;
+            }
+    }
+
+    .swiper-pagination-bullet-active {
+        background-color: #dc2626 !important; /* Màu đỏ cho pagination */
+    }
+    /* Thêm fallback cho ảnh lỗi */
+    img[onerror] {
+        object-fit: contain;
+    }
+    /* Hiển thị placeholder tốt hơn */
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var slidesCount = @slidesCount;
+        var slidesPerViewDesktop = 4; // <-- SỐ LƯỢNG SLIDE MONG MUỐN
+
+        var swiper = new Swiper('.swiper', {
+            slidesPerView: slidesPerViewDesktop,
+            spaceBetween: 24, // Khoảng cách giữa các slide
+            loop: slidesCount > slidesPerViewDesktop, // Chỉ loop khi số bài viết đủ để loop hợp lý
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+            breakpoints: {
+                0:    { slidesPerView: 1, spaceBetween: 16 }, // Mobile: 1 slide
+                640:  { slidesPerView: 2, spaceBetween: 20 }, // Tablet nhỏ: 2 slide
+                1024: { slidesPerView: 3, spaceBetween: 24 }, // Tablet lớn: 3 slide
+                1280: { slidesPerView: slidesPerViewDesktop } // Desktop: 4 slide
+            }
+        });
+    });
+</script>
+

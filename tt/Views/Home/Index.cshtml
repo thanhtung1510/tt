@@ -1,0 +1,307 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@inject tt.Models.DataContext _context
+@model IEnumerable<tt.Models.Post>
+
+@{
+    ViewData["Title"] = "Trang chủ";
+
+    // Lấy thông tin User (nếu đã đăng nhập) để tự động điền form
+    var userID = HttpContextAccessor.HttpContext.Session.GetInt32("UserId");
+    tt.Models.UserAccount user = null;
+    if (userID != null)
+    {
+        // SỬA LỖI: Đổi FindAsync (bất đồng bộ) thành Find (đồng bộ)
+        user = _context.UserAccounts.Find(userID.Value);
+    }
+}
+
+<body class="font-sans">
+    <section class="banner-container">
+        <img src="~/image/banner4.jpg" alt="Banner" class="banner-image" />
+    </section>
+
+    <!-- Features Section (Giữ nguyên) -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-800 mb-4">Tại sao chọn chúng tôi?</h3>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Với hơn 10 năm kinh nghiệm, chúng tôi cam kết mang đến chất lượng giảng dạy tốt nhất
+                </p>
+            </div>
+            <div class="grid md:grid-cols-4 gap-8">
+                <!-- 1. Giáo viên bản ngữ -->
+                <div onclick="document.getElementById('teacher').scrollIntoView({ behavior: 'smooth' });"
+                     class="block bg-white p-8 rounded-lg shadow-md text-center cursor-pointer
+            hover:shadow-xl hover:scale-105 transition-transform">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl">👨‍🏫</span>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3">Giáo viên bản ngữ</h4>
+                    <p class="text-gray-600">Đội ngũ giáo viên người Trung Quốc có kinh nghiệm và trình độ cao</p>
+                </div>
+
+                <!-- 2. Chương trình chuẩn HSK -->
+                <div onclick="document.getElementById('courses').scrollIntoView({ behavior: 'smooth' });"
+                     class="bg-white p-8 rounded-lg shadow-md card-hover text-center cursor-pointer transition-transform transform hover:scale-105">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl">🏆</span>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3">Chương trình chuẩn HSK</h4>
+                    <p class="text-gray-600">Giảng dạy theo tiêu chuẩn quốc tế HSK, đảm bảo chất lượng</p>
+                </div>
+
+                <!-- 3. Sách học -->
+                <div onclick="document.getElementById('books').scrollIntoView({ behavior: 'smooth' });"
+                     class="bg-white p-8 rounded-lg shadow-md card-hover text-center cursor-pointer transition-transform transform hover:scale-105">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl">📚</span>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3">Sách học</h4>
+                    <p class="text-gray-600">Tài liệu học tập chất lượng cao và phương pháp hiện đại</p>
+                </div>
+
+                <!-- 4. Bài viết -->
+                <div onclick="document.getElementById('post').scrollIntoView({ behavior: 'smooth' });"
+                     class="bg-white p-8 rounded-lg shadow-md card-hover text-center cursor-pointer transition-transform transform hover:scale-105">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl">🌏</span>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3">Bài viết</h4>
+                    <p class="text-gray-600">Những thông tin mới nhất về trung tâm và những feedback hay của sinh viên đã từng học</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Teachers Section (Giữ nguyên) -->
+    @await Component.InvokeAsync("TeacherComponent")
+    <!-- book ( phần khóa học) (Giữ nguyên) -->
+    @await Component.InvokeAsync("CourseComponent")
+
+
+    <!-- book ( phần bán sách) (Giữ nguyên) -->
+    @await Component.InvokeAsync("BookComponent")
+
+
+    <!-- post ( bài viết ) (Giữ nguyên) -->
+    @await Component.InvokeAsync("PostComponent")
+
+
+
+    <!-- Contact Section (Đã cập nhật) -->
+    <section id="contact" class="py-16">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-bold text-gray-800 mb-4">Liên hệ với chúng tôi</h3>
+                <p class="text-gray-600">Sẵn sàng bắt đầu hành trình học tiếng Trung của bạn?</p>
+            </div>
+            
+            <!-- Hiển thị thông báo (nếu có) -->
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-md shadow-md mb-6" role="alert">
+                    <p class="font-bold">Thành công!</p>
+                    <p>@TempData["SuccessMessage"]</p>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md shadow-md mb-6" role="alert">
+                    <p class="font-bold">Lỗi!</p>
+                    <p>@TempData["ErrorMessage"]</p>
+                </div>
+            }
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <!-- Phần thông tin liên hệ (Giữ nguyên) -->
+                    <div class="space-y-6">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                <span class="text-xl">📍</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Địa chỉ</h4>
+                                <p class="text-gray-600">
+                                    190 Ngõ Xã Đàn 2 P. Nam Đồng Q.Đống Đa, Hà Nội
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                <span class="text-xl">📞</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Điện thoại</h4>
+                                <p class="text-gray-600">033 224 9585 </p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                <span class="text-xl">✉️</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Email</h4>
+                                <p class="text-gray-600">info@Anlaoshi.edu.vn</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                <span class="text-xl">🕒</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Giờ làm việc</h4>
+                                <p class="text-gray-600">Thứ 2 - Chủ nhật: 8:00 - 21:00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Form liên hệ (Đã cập nhật) -->
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <form asp-controller="Home" asp-action="SubmitContact" method="post">
+                        @Html.AntiForgeryToken()
+                        <!-- Thêm UserId (ẩn) nếu đã đăng nhập -->
+                        @if (user != null)
+                        {
+                            <input type="hidden" name="UserID" value="@user.UserID" />
+                        }
+
+                        <div class="grid md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-semibold mb-2">Họ tên</label>
+                                <input type="text" name="FullName" value="@user?.UserName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500" placeholder="Nhập họ tên" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-semibold mb-2">Số điện thoại</label>
+                                <input type="tel" name="Phone" value="@user?.Phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500" placeholder="Nhập số điện thoại" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-semibold mb-2">Email</label>
+                            <input type="email" name="Email" value="@user?.Email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500" placeholder="Nhập email" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-semibold mb-2">Khóa học quan tâm</label>
+                            <select name="CourseInterest" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500">
+                                <option value="">Chọn khóa học</option>
+                                <option value="Lớp 4 kỹ năng">Lớp 4 kỹ năng</option>
+                                <option value="Luyện HSK (K)">Luyện HSK (K)</option>
+                                <option value="Ôn thi đại học">Ôn thi đại học </option>
+                                <option value="HSK 3-4 Trung cấp">Lớp nghe nói</option>
+                                <option value="Lớp VIP">Lớp VIP</option>
+                            </select>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-semibold mb-2">Tin nhắn</label>
+                            <textarea rows="4" name="Message" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500" placeholder="Nhập tin nhắn của bạn" required></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors">
+                            Gửi thông tin
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chatbot Icon (Giữ nguyên) -->
+    <div id="chatbot" class="fixed bottom-6 right-6 z-50">
+        <button onclick="toggleChatbot()" class="w-16 h-16 bg-red-600 rounded-full shadow-lg hover:bg-red-700 transition-all duration-300 flex items-center justify-center group hover:scale-110">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+            </svg>
+        </button>
+
+        <!-- Chatbot Window (Giữ nguyên) -->
+        <div id="chatWindow" class="hidden absolute bottom-20 right-0 w-80 h-96 bg-white rounded-lg shadow-2xl border border-gray-200">
+            <div class="bg-red-600 text-white p-4 rounded-t-lg flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-red-600 text-sm font-bold">🤖</span>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold">Trợ lý ảo</h4>
+                        <p class="text-xs text-red-100">Đang online</p>
+                    </div>
+                </div>
+                <button onclick="toggleChatbot()" class="text-white hover:text-red-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="chatMessages" class="h-64 p-4 overflow-y-auto bg-gray-50">
+                <div class="mb-4">
+                    <div class="bg-white p-3 rounded-lg shadow-sm max-w-xs">
+                        <p class="text-sm text-gray-800">Xin chào! Tôi là trợ lý ảo của Trung tâm TIẾNG TRUNG ANLAOSHI XÃ ĐÀN. Tôi có thể giúp bạn tìm hiểu về các khóa học và dịch vụ của chúng tôi. Bạn cần hỗ trợ gì?</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex space-x-2">
+                    <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." class="flex-1 px-3 py-2 border border-gray-300 rounded-full focus:outline-none focus:border-red-500 text-sm">
+                    <button onclick="sendMessage()" class="bg-red-600 text-white p-2 rounded-full hover:bg-red-700 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Script cho Chatbot (Giữ nguyên) -->
+    <script>
+        function toggleChatbot() {
+            const chatWindow = document.getElementById('chatWindow');
+            chatWindow.classList.toggle('hidden');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const messages = document.getElementById('chatMessages');
+            const messageText = input.value.trim();
+
+            if (messageText === '') return;
+
+            // Hiển thị tin nhắn của người dùng
+            const userMessage = document.createElement('div');
+            userMessage.className = 'flex justify-end mb-4';
+            userMessage.innerHTML = `
+                <div class="bg-red-500 text-white p-3 rounded-lg shadow-sm max-w-xs">
+                    <p class="text-sm">${messageText}</p>
+                </div>`;
+            messages.appendChild(userMessage);
+
+            // Tạm thời giả lập bot trả lời
+            setTimeout(() => {
+                const botMessage = document.createElement('div');
+                botMessage.className = 'mb-4';
+                botMessage.innerHTML = `
+                    <div class="bg-white p-3 rounded-lg shadow-sm max-w-xs">
+                        <p class="text-sm text-gray-800">Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm nhất có thể.</p>
+                    </div>`;
+                messages.appendChild(botMessage);
+                messages.scrollTop = messages.scrollHeight; // Tự cuộn xuống
+            }, 1000);
+
+            input.value = '';
+            messages.scrollTop = messages.scrollHeight; // Tự cuộn xuống
+        }
+
+        // Gửi bằng phím Enter
+        document.getElementById('chatInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </SCript>
+
+</body>
+

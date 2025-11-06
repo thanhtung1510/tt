@@ -1,0 +1,125 @@
+﻿@model tt.Models.Teacher
+
+@{
+    ViewData["Title"] = "Thêm Giáo viên mới";
+}
+
+<div class="pagetitle">
+    <h1>@ViewData["Title"]</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Danh sách Giáo viên</a></li>
+            <li class="breadcrumb-item active">Thêm mới</li>
+        </ol>
+    </nav>
+</div>
+<section class="section">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Thông tin Giáo viên</h5>
+
+                    <form class="row g-3" asp-action="Create" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label">Họ và Tên <span class="text-danger">*</span></label>
+                            <input type="text" asp-for="FullName" class="form-control" />
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Gender" class="form-label">Giới tính</label>
+                            <select asp-for="Gender" class="form-select">
+                                <option value="">-- Chọn --</option>
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                            <span asp-validation-for="Gender" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="BirthDate" class="form-label">Ngày sinh</label>
+                            <input type="date" asp-for="BirthDate" class="form-control" />
+                            <span asp-validation-for="BirthDate" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label">Điện thoại <span class="text-danger">*</span></label>
+                            <input type="tel" asp-for="Phone" class="form-control" />
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label">Mật khẩu <span class="text-danger">*</span></label>
+                            <input type="password" asp-for="Password" class="form-control" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Specialization" class="form-label">Chuyên môn</label>
+                            <input type="text" asp-for="Specialization" class="form-control" />
+                            <span asp-validation-for="Specialization" class="text-danger"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Experience" class="form-label">Kinh nghiệm</label>
+                            <textarea asp-for="Experience" class="form-control" style="height: 100px;"></textarea>
+                            <span asp-validation-for="Experience" class="text-danger"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label">Mô tả thêm</label>
+                            <textarea asp-for="Description" class="form-control" style="height: 100px;"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12" style="margin-top: 15px;">
+                            <h5 class="card-title" style="padding: 0; margin-bottom: 15px;">Thông tin Lương (Tùy chọn)</h5>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="BasicSalary" class="form-label">Lương cơ bản</label>
+                            <input type="number" name="BasicSalary" id="BasicSalary" class="form-control" placeholder="Ví dụ: 15000000">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="Bonus" class="form-label">Thưởng</label>
+                            <input type="number" name="Bonus" id="Bonus" class="form-control" placeholder="Ví dụ: 2000000">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="AllowanceMoney" class="form-label">Phụ cấp (nếu có)</label>
+                            <input type="number" name="AllowanceMoney" id="AllowanceMoney" class="form-control" placeholder="Ví dụ: 1000000">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="BaohiemMoney" class="form-label">Bảo hiểm (-)</label>
+                            <input type="number" name="BaohiemMoney" id="BaohiemMoney" class="form-control" placeholder="Ví dụ: 800000">
+                        </div>
+                        <div class="col-12" style="margin-top: 15px;">
+                            <label for="imageFile" class="form-label">Ảnh đại diện</label>
+                            <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/*" />
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" asp-for="IsActive" checked value="true">
+                                <label class="form-check-label" asp-for="IsActive">
+                                    Kích hoạt tài khoản
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="text-center" style="margin-top: 20px;">
+                            <button type="submit" class="btn btn-primary">Lưu lại</button>
+                            <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

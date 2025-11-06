@@ -1,0 +1,67 @@
+﻿@model tt.Models.Post
+
+@{
+    ViewData["Title"] = "Xác nhận xóa bài viết";
+}
+
+<div class="pagetitle">
+    <h1>@ViewData["Title"]</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Danh sách Bài viết</a></li>
+            <li class="breadcrumb-item active">Xác nhận xóa</li>
+        </ol>
+    </nav>
+</div>
+<section class="section">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title text-danger">Bạn có chắc chắn muốn xóa bài viết này không?</h5>
+
+                    <dl class="row">
+                        <dt class="col-sm-2">
+                            @Html.DisplayNameFor(model => model.Title)
+                        </dt>
+                        <dd class="col-sm-10">
+                            @Html.DisplayFor(model => model.Title)
+                        </dd>
+                        <dt class="col-sm-2">
+                            @Html.DisplayNameFor(model => model.Author)
+                        </dt>
+                        <dd class="col-sm-10">
+                            @Html.DisplayFor(model => model.Author)
+                        </dd>
+                        <dt class="col-sm-2">
+                            Ngày tạo
+                        </dt>
+                        <dd class="col-sm-10">
+                            @Model.CreatedDate?.ToString("dd/MM/yyyy HH:mm")
+                        </dd>
+                        <dt class="col-sm-2">
+                            Trạng thái
+                        </dt>
+                        <dd class="col-sm-10">
+                            @if (Model.IsActive == true)
+                            {
+                                <span class="badge bg-success">Hoạt động</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge bg-secondary">Ẩn</span>
+                            }
+                        </dd>
+                    </dl>
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="PostID" /> <button type="submit" class="btn btn-danger">Xóa</button> |
+                        <a asp-action="Index" class="btn btn-secondary">Hủy bỏ</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

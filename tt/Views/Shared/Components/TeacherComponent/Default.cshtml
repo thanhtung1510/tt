@@ -1,0 +1,34 @@
+﻿@model IEnumerable<tt.Models.Teacher>
+
+<section id="teacher" class="py-16 bg-white">
+    <div class="container mx-auto px-6">
+
+        <div class="text-center mb-12">
+            <h3 class="text-3xl font-bold text-gray-800 mb-4">Đội ngũ giáo viên</h3>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Gặp gỡ những giáo viên tận tâm và giàu kinh nghiệm
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-4 gap-8">
+
+            @foreach (var teacher in Model)
+            {
+                <a asp-controller="Teacher" asp-action="Details" asp-route-id="@teacher.TeacherID"
+                   class="block bg-white p-8 rounded-lg shadow-md text-center cursor-pointer
+                              hover:shadow-xl hover:scale-105 transition-transform">
+
+                    <img src="~/image/@teacher.ImageUrl" alt="Avatar @teacher.FullName"
+                         class="w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-4 object-cover">
+
+                    <h4 class="text-xl font-semibold mb-3">@teacher.FullName</h4>
+
+                    <p class="text-red-600 mb-2">@teacher.Specialization</p>
+
+                    <p class="text-gray-600">@teacher.Experience</p>
+                </a>
+            }
+
+        </div>
+    </div>
+</section>
